@@ -20,6 +20,8 @@ import { RouteProp } from '@react-navigation/native';
 import { useMutation } from '@tanstack/react-query';
 import CustomButton from '../../components/Buttons/Button';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { isValidEmail } from '../../utils/validation';
+import { resetNearbyFilters } from '../NearbyScreen';
 
 type Props = {
   navigation: NativeStackNavigationProp<AuthStackParamList, 'Login'>;
@@ -87,6 +89,7 @@ export default function LoginScreen({ navigation, route }: Props) {
       }
     },
     onSuccess: () => {
+      resetNearbyFilters();
       navigation.reset({
         index: 0,
         routes: [{ name: 'IntroVideo' }],
@@ -95,12 +98,23 @@ export default function LoginScreen({ navigation, route }: Props) {
   });
 
   const handleSubmit = async () => {
-    if (!email || !password) {
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !password) {
       Alert.alert('Error', 'Please enter both email and password');
       return;
     }
 
-    mutate({ email, password });
+    if (!isValidEmail(cleanEmail)) {
+      Alert.alert('Validation Error', 'Please enter a valid email address');
+      return;
+    }
+
+    if (/\s/.test(password)) {
+      Alert.alert('Validation Error', 'Password cannot contain spaces');
+      return;
+    }
+
+    mutate({ email: cleanEmail, password });
   };
 
   return (
@@ -134,7 +148,7 @@ export default function LoginScreen({ navigation, route }: Props) {
                   placeholder="Enter email"
                   placeholderTextColor="#9ca3af"
                   value={email}
-                  onChangeText={setEmail}
+                  onChangeText={(text) => setEmail(text.replace(/\s/g, ''))}
                   keyboardType="email-address"
                   autoCapitalize="none"
                 />
@@ -150,7 +164,7 @@ export default function LoginScreen({ navigation, route }: Props) {
                   placeholder="Enter your password"
                   placeholderTextColor="#9ca3af"
                   value={password}
-                  onChangeText={setPassword}
+                  onChangeText={(text) => setPassword(text.replace(/\s/g, ''))}
                   secureTextEntry={!showPassword}
                 />
                 <TouchableOpacity

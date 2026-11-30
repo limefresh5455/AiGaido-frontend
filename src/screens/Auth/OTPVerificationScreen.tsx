@@ -21,6 +21,7 @@ import { useMutation } from '@tanstack/react-query';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import CustomButton from '../../components/Buttons/Button';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { resetNearbyFilters } from '../NearbyScreen';
 
 type Props = {
   navigation: NativeStackNavigationProp<AuthStackParamList, 'OTPVerification'>;
@@ -105,6 +106,7 @@ export default function OTPVerificationScreen({ navigation, route }: Props) {
             if (loginResponse.refresh_token) {
               await AsyncStorage.setItem('refreshToken', loginResponse.refresh_token);
             }
+            resetNearbyFilters();
             setSuccessModalConfig({
               visible: true,
               title: 'Success!',

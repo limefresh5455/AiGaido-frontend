@@ -17,6 +17,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import CustomButton from '../components/Buttons/Button';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { resetNearbyFilters } from './NearbyScreen';
 
 type Props = {
   navigation: any;
@@ -49,6 +50,7 @@ export default function ChangePasswordScreen({ navigation }: Props) {
               // Clear tokens and reset navigation
               await AsyncStorage.removeItem('userToken');
               await AsyncStorage.removeItem('refreshToken');
+              resetNearbyFilters();
               queryClient.clear();
               
               const parentNav = navigation.getParent() || navigation;
@@ -84,6 +86,11 @@ const handleSubmit = () => {
 
   if (!newPassword.trim()) {
     Alert.alert('Error', 'Please enter a new password');
+    return;
+  }
+
+  if (/\s/.test(oldPassword) || /\s/.test(newPassword) || /\s/.test(confirmPassword)) {
+    Alert.alert('Error', 'Passwords cannot contain spaces');
     return;
   }
 
@@ -133,7 +140,7 @@ const handleSubmit = () => {
                   placeholder="Enter current password"
                   placeholderTextColor="#9ca3af"
                   value={oldPassword}
-                  onChangeText={setOldPassword}
+                  onChangeText={(text) => setOldPassword(text.replace(/\s/g, ''))}
                   secureTextEntry={!showOldPassword}
                 />
                 <TouchableOpacity onPress={() => setShowOldPassword(!showOldPassword)}>
@@ -154,7 +161,7 @@ const handleSubmit = () => {
                   placeholder="Enter new password"
                   placeholderTextColor="#9ca3af"
                   value={newPassword}
-                  onChangeText={setNewPassword}
+                  onChangeText={(text) => setNewPassword(text.replace(/\s/g, ''))}
                   secureTextEntry={!showNewPassword}
                 />
                 <TouchableOpacity onPress={() => setShowNewPassword(!showNewPassword)}>
@@ -175,7 +182,7 @@ const handleSubmit = () => {
                   placeholder="Confirm new password"
                   placeholderTextColor="#9ca3af"
                   value={confirmPassword}
-                  onChangeText={setConfirmPassword}
+                  onChangeText={(text) => setConfirmPassword(text.replace(/\s/g, ''))}
                   secureTextEntry={!showNewPassword}
                 />
                 <Icon name="lock-closed-outline" size={20} color="#9ca3af" />

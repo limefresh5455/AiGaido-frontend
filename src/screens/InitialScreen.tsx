@@ -40,7 +40,7 @@ export default function InitialScreen({ navigation }: Props) {
           />
 
           <CustomButton
-            title="Login / Register"
+            title="Login"
             type="secondary"
             onPress={() => navigation.navigate('Login')}
             buttonStyle={{ backgroundColor: 'transparent', borderColor: '#ffffff', borderWidth: 1 }}

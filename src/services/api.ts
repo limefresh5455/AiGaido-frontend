@@ -3,6 +3,7 @@ import Config from 'react-native-config';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { reset } from '../navigation/NavigationService';
 import { Alert } from 'react-native';
+import { resetNearbyFilters } from '../screens/NearbyScreen';
 
 export const api = axios.create({
   baseURL: Config.API_URL,
@@ -76,6 +77,7 @@ api.interceptors.response.use(
       // If 401, clear tokens and redirect to login
       await AsyncStorage.removeItem('userToken');
       await AsyncStorage.removeItem('refreshToken');
+      resetNearbyFilters();
       reset('Login');
     }
 

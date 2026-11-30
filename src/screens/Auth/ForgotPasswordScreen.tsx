@@ -17,6 +17,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import { useMutation } from '@tanstack/react-query';
 import CustomButton from '../../components/Buttons/Button';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { isValidEmail } from '../../utils/validation';
 
 type Props = {
   navigation: NativeStackNavigationProp<AuthStackParamList, 'ForgotPassword'>;
@@ -51,6 +52,24 @@ export default function ForgotPasswordScreen({ navigation }: Props) {
 
 
 
+  const verifyOtpMutation = useMutation({
+    mutationFn: async () => {
+      return await authService.verifyResetPasswordOtp({ email, otp: otp.trim() });
+    },
+    onSuccess: (data) => {
+      setStep(3);
+    },
+    onError: (error: any) => {
+      const detail = error?.response?.data?.detail;
+      const errorMessage = Array.isArray(detail)
+        ? detail.map((d: any) => `${d.loc.join('.')}: ${d.msg}`).join('\n')
+        : typeof detail === 'string'
+        ? detail
+        : error?.response?.data?.message || 'Invalid verification code. Please try again.';
+      Alert.alert('Verification Failed', errorMessage);
+    },
+  });
+
   const resetPasswordMutation = useMutation({
     mutationFn: async () => {
       if (newPassword !== confirmPassword) {
@@ -58,7 +77,7 @@ export default function ForgotPasswordScreen({ navigation }: Props) {
       }
       return await authService.resetPassword({ 
         email, 
-        otp, 
+        otp: otp.trim(), 
         new_password: newPassword, 
         confirm_password: confirmPassword 
       });
@@ -81,24 +100,41 @@ export default function ForgotPasswordScreen({ navigation }: Props) {
   });
 
   const handleRequestOtp = () => {
-    if (!email) {
+    const cleanEmail = email.trim();
+    if (!cleanEmail) {
       Alert.alert('Error', 'Please enter your email');
       return;
     }
-    requestOtpMutation.mutate(email);
+    if (!isValidEmail(cleanEmail)) {
+      Alert.alert('Error', 'Please enter a valid email address');
+      return;
+    }
+    requestOtpMutation.mutate(cleanEmail);
   };
 
   const handleVerifyOtp = () => {
-    if (!otp) {
+    if (!otp || otp.trim().length === 0) {
       Alert.alert('Error', 'Please enter the verification code');
       return;
     }
-    setStep(3);
+    if (otp.trim().length !== 6) {
+      Alert.alert('Error', 'Please enter a valid 6-digit verification code');
+      return;
+    }
+    verifyOtpMutation.mutate();
   };
 
   const handleResetPassword = () => {
     if (!newPassword || !confirmPassword) {
       Alert.alert('Error', 'Please fill all fields');
+      return;
+    }
+    if (/\s/.test(newPassword) || /\s/.test(confirmPassword)) {
+      Alert.alert('Error', 'Password cannot contain spaces');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      Alert.alert('Error', 'Passwords do not match');
       return;
     }
     resetPasswordMutation.mutate();
@@ -156,7 +192,7 @@ export default function ForgotPasswordScreen({ navigation }: Props) {
                     placeholder="Enter your email"
                     placeholderTextColor="#9ca3af"
                     value={email}
-                    onChangeText={setEmail}
+                    onChangeText={(text) => setEmail(text.replace(/\s/g, ''))}
                     keyboardType="email-address"
                     autoCapitalize="none"
                   />
@@ -183,7 +219,7 @@ export default function ForgotPasswordScreen({ navigation }: Props) {
                 <TouchableOpacity 
                   style={styles.resendButton}
                   onPress={handleRequestOtp}
-                  disabled={requestOtpMutation.isPending}
+                  disabled={requestOtpMutation.isPending || verifyOtpMutation.isPending}
                 >
                   <Text style={styles.resendText}>Resend Code</Text>
                 </TouchableOpacity>
@@ -200,7 +236,7 @@ export default function ForgotPasswordScreen({ navigation }: Props) {
                       placeholder="Enter new password"
                       placeholderTextColor="#9ca3af"
                       value={newPassword}
-                      onChangeText={setNewPassword}
+                      onChangeText={(text) => setNewPassword(text.replace(/\s/g, ''))}
                       secureTextEntry={!showPassword}
                     />
                     <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
@@ -221,7 +257,7 @@ export default function ForgotPasswordScreen({ navigation }: Props) {
                       placeholder="Confirm new password"
                       placeholderTextColor="#9ca3af"
                       value={confirmPassword}
-                      onChangeText={setConfirmPassword}
+                      onChangeText={(text) => setConfirmPassword(text.replace(/\s/g, ''))}
                       secureTextEntry={!showPassword}
                     />
                     <Icon name="lock-closed-outline" size={20} color="#9ca3af" />
@@ -233,7 +269,7 @@ export default function ForgotPasswordScreen({ navigation }: Props) {
             <CustomButton
               title={step === 1 ? 'Send Code' : step === 2 ? 'Verify Code' : 'Reset Password'}
               onPress={step === 1 ? handleRequestOtp : step === 2 ? handleVerifyOtp : handleResetPassword}
-              loading={requestOtpMutation.isPending || resetPasswordMutation.isPending}
+              loading={requestOtpMutation.isPending || verifyOtpMutation.isPending || resetPasswordMutation.isPending}
             />
           </View>
         </View>

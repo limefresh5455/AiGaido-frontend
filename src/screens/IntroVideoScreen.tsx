@@ -16,6 +16,8 @@ import { AuthStackParamList } from '../navigation/AuthNavigator';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
+const INTRO_VIDEO_URI = 'https://res.cloudinary.com/dt2iugpff/video/upload/v1795503189/record-2026-11-24-11-55-00_mQ6ImdA3_1_qknbaj.mp4';
+
 type Props = {
   navigation: NativeStackNavigationProp<AuthStackParamList, 'IntroVideo'>;
 };
@@ -27,6 +29,7 @@ export default function IntroVideoScreen({ navigation }: Props) {
   const [progress, setProgress] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [videoRatio, setVideoRatio] = useState<number>(9 / 19.5);
 
   const handleSkip = () => {
     navigation.reset({
@@ -46,9 +49,15 @@ export default function IntroVideoScreen({ navigation }: Props) {
     }
   };
 
-  const handleLoad = (data: { duration: number }) => {
+  const handleLoad = (data: any) => {
     setDuration(data.duration);
     setLoading(false);
+    if (data.naturalSize?.width && data.naturalSize?.height) {
+      const { width, height } = data.naturalSize;
+      if (width > 0 && height > 0) {
+        setVideoRatio(width / height);
+      }
+    }
   };
 
   const handleEnd = () => {
@@ -70,10 +79,10 @@ export default function IntroVideoScreen({ navigation }: Props) {
         <StatusBar hidden={true} />
         
         <Video
-          source={{ uri: 'https://res.cloudinary.com/dzrsq52v7/video/upload/v1787815174/clideo_editor_fda051a0e39c474a8ebcc2d5313b39e9_online-video-cutter.com_n6ihty.mp4' }}
+          source={{ uri: INTRO_VIDEO_URI }}
           style={StyleSheet.absoluteFill}
           paused={paused}
-          resizeMode="cover"
+          resizeMode="contain"
           repeat={false}
           playWhenInactive
           onLoadStart={() => setLoading(true)}
@@ -146,17 +155,25 @@ export default function IntroVideoScreen({ navigation }: Props) {
       </View>
 
       {/* Video Container Box */}
-      <View style={styles.videoCard}>
+      <View
+        style={[
+          styles.videoCard,
+          {
+            aspectRatio: videoRatio,
+            height: SCREEN_HEIGHT * 0.64,
+          },
+        ]}
+      >
         <TouchableOpacity
           activeOpacity={0.95}
           onPress={togglePlay}
           style={StyleSheet.absoluteFill}
         >
           <Video
-            source={{ uri: 'https://res.cloudinary.com/dzrsq52v7/video/upload/v1787815174/clideo_editor_fda051a0e39c474a8ebcc2d5313b39e9_online-video-cutter.com_n6ihty.mp4' }}
+            source={{ uri: INTRO_VIDEO_URI }}
             style={StyleSheet.absoluteFill}
             paused={paused}
-            resizeMode="cover"
+            resizeMode="contain"
             repeat={false}
             playWhenInactive
             onLoadStart={() => setLoading(true)}
@@ -260,8 +277,7 @@ const styles = StyleSheet.create({
     lineHeight: 22,
   },
   videoCard: {
-    width: SCREEN_WIDTH * 0.88,
-    flex: 1,
+    maxWidth: SCREEN_WIDTH * 0.88,
     maxHeight: SCREEN_HEIGHT * 0.64,
     borderWidth: 1.5,
     borderColor: 'rgba(138, 43, 226, 0.5)', // Glow border color
@@ -270,6 +286,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     justifyContent: 'center',
     alignItems: 'center',
+    alignSelf: 'center',
     shadowColor: '#8a2be2',
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.3,

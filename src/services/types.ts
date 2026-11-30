@@ -82,6 +82,12 @@ export interface VerifyResetOTPRequest {
   otp: string;
 }
 
+export interface VerifyResetOTPResponse {
+  success: boolean;
+  message: string;
+  email: string;
+}
+
 export interface ResetPasswordRequest {
   email: string;
   otp: string;

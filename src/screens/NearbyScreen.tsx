@@ -90,6 +90,11 @@ const DEFAULT_FILTERS: FilterState = {
 let persistedFilters: FilterState = { ...DEFAULT_FILTERS };
 let persistedMapType: 'standard' | 'satellite' = 'standard';
 
+export const resetNearbyFilters = () => {
+  persistedFilters = { ...DEFAULT_FILTERS };
+  persistedMapType = 'standard';
+};
+
 const SUBCATEGORIES: Record<string, { id: string; label: string }[]> = {
   explore: [
     { id: 'photo_spots', label: 'Photo Spots' },
@@ -281,7 +286,7 @@ export default function NearbyScreen({ navigation }: Props) {
           radius: activeFilters.radius,
           max_result_count: activeFilters.max_result_count,
           category: activeFilters.category,
-          sub_category: activeFilters?.sub_category ?? [],
+          subcategories: activeFilters?.sub_category ?? [],
         };
 
         const placeSource = activeFilters.place_source || 'all';

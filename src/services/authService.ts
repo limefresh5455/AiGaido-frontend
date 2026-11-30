@@ -14,6 +14,8 @@ import {
   ResetPasswordResponse,
   ChangePasswordRequest,
   ChangePasswordResponse,
+  VerifyResetOTPRequest,
+  VerifyResetOTPResponse,
 } from './types';
 
 export const authService = {
@@ -58,5 +60,10 @@ export const authService = {
   changePassword: async (data: ChangePasswordRequest): Promise<ChangePasswordResponse> => {
     const response = await api.post<ChangePasswordResponse>('/auth/change-password', data);
     return response?.data;
+  },
+
+  verifyResetPasswordOtp: async (data: VerifyResetOTPRequest): Promise<VerifyResetOTPResponse> => {
+    const response = await api.post<VerifyResetOTPResponse>('/auth/reset-password/verify-otp', data);
+    return response.data;
   },
 };

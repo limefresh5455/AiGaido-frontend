@@ -22,6 +22,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { referralService } from '../../services/referralService';
 import useDebounce from '../../hooks/useDebounce';
 import { ActivityIndicator } from 'react-native-paper';
+import { isValidEmail } from '../../utils/validation';
 
 
 type Props = {
@@ -76,6 +77,7 @@ export default function RegisterScreen({ navigation }: Props) {
 
   const validatePassword = (pass: string) => {
     const errors: string[] = [];
+    if (/\s/.test(pass)) errors.push("• Must not contain spaces");
     if (pass.length < 8) errors.push("• Must be at least 8 characters long");
     if (!/[A-Z]/.test(pass)) errors.push("• Must contain at least 1 uppercase letter");
     if (!/[0-9]/.test(pass)) errors.push("• Must contain at least 1 number");
@@ -86,8 +88,14 @@ export default function RegisterScreen({ navigation }: Props) {
 
 
   const handleSubmit = async() => {
-    if (!fullName || !email || !password) {
+    const cleanEmail = email.trim();
+    if (!fullName.trim() || !cleanEmail || !password) {
       Alert.alert('Validation Error', 'Please fill in all fields.');
+      return;
+    }
+
+    if (!isValidEmail(cleanEmail)) {
+      Alert.alert('Validation Error', 'Please enter a valid email address.');
       return;
     }
 
@@ -101,7 +109,7 @@ export default function RegisterScreen({ navigation }: Props) {
       return;
     }
 
-    mutate({email, password, full_name: fullName, referenceId});
+    mutate({email: cleanEmail, password, full_name: fullName.trim(), referenceId});
   };
 
   return (
@@ -149,7 +157,7 @@ export default function RegisterScreen({ navigation }: Props) {
                   placeholder="Enter your email"
                   placeholderTextColor="#9ca3af"
                   value={email}
-                  onChangeText={setEmail}
+                  onChangeText={(text) => setEmail(text.replace(/\s/g, ''))}
                   keyboardType="email-address"
                   autoCapitalize="none"
                 />
@@ -166,7 +174,8 @@ export default function RegisterScreen({ navigation }: Props) {
                   placeholderTextColor="#9ca3af"
                   value={password}
                   onChangeText={(text) => {
-                    setPassword(text);
+                    const noSpace = text.replace(/\s/g, '');
+                    setPassword(noSpace);
                     if (passwordError) setPasswordError(null);
                   }}
                   secureTextEntry={!showPassword}

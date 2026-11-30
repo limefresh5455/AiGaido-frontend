@@ -26,6 +26,7 @@ import { referralService } from '../services/referralService';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import Config from 'react-native-config';
+import { resetNearbyFilters } from './NearbyScreen';
 
 type ProfileScreenProps = {
   navigation: any;
@@ -136,8 +137,10 @@ export default function ProfileScreen({ navigation }: ProfileScreenProps) {
     mutationFn: async () => {
       await AsyncStorage.removeItem('userToken');
       await AsyncStorage.removeItem('refreshToken');
+      resetNearbyFilters();
     },
     onSuccess: () => {
+      resetNearbyFilters();
       queryClient.clear();
       const parentNav = navigation.getParent() || navigation;
       parentNav.reset({
