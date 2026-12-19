@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { COLORS, ROUTES } from '../constants';
 import Button from '../components/Button';
 import { loginUser } from '../services/authService';
+import appLogo from '../assets/logo.png';
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -31,7 +33,7 @@ const Login = () => {
         localStorage.setItem('token', 'true');
       }
 
-      navigate(ROUTES.PAYMENT_REQUESTS);
+      navigate(ROUTES.DASHBOARD);
     } else {
       setError(result.message);
     }
@@ -42,37 +44,57 @@ const Login = () => {
     <div
       style={{
         display: 'flex',
-        minHeight: '100vh',
+        minHeight: '100dvh',
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: COLORS.background,
+        padding: '16px',
       }}
     >
-      <div
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        className="admin-card"
         style={{
-          backgroundColor: COLORS.white,
-          padding: '40px',
-          borderRadius: '8px',
-          boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
+          padding: '36px 32px',
           width: '100%',
           maxWidth: '400px',
         }}
       >
-        <h2 style={{ textAlign: 'center', color: COLORS.primary, marginBottom: '30px' }}>
-          AiGaido Admin
-        </h2>
+        <div style={{ textAlign: 'center', marginBottom: '28px' }}>
+          <img
+            src={appLogo}
+            alt="AiGaido logo"
+            width={44}
+            height={44}
+            style={{
+              width: '44px',
+              height: '44px',
+              aspectRatio: '1',
+              borderRadius: '12px',
+              objectFit: 'cover',
+              display: 'inline-block',
+              marginBottom: '12px',
+            }}
+          />
+          <h2 style={{ color: COLORS.textDark, margin: 0, fontSize: '1.35rem', fontWeight: 700 }}>
+            AiGaido Admin
+          </h2>
+        </div>
 
         <form
           onSubmit={handleLogin}
-          style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}
+          style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}
         >
           <div>
             <label
               style={{
                 display: 'block',
-                marginBottom: '8px',
+                marginBottom: '6px',
                 color: COLORS.textDark,
-                fontWeight: '500',
+                fontSize: '0.875rem',
+                fontWeight: 600,
               }}
             >
               Email
@@ -84,10 +106,12 @@ const Login = () => {
               placeholder="user@example.com"
               style={{
                 width: '100%',
-                padding: '10px',
-                borderRadius: '6px',
-                border: `1px solid ${COLORS.textLight}`,
-                boxSizing: 'border-box',
+                padding: '10px 12px',
+                borderRadius: '8px',
+                border: `1px solid ${COLORS.border}`,
+                fontSize: '0.925rem',
+                color: COLORS.textDark,
+                outline: 'none',
               }}
             />
           </div>
@@ -95,9 +119,10 @@ const Login = () => {
             <label
               style={{
                 display: 'block',
-                marginBottom: '8px',
+                marginBottom: '6px',
                 color: COLORS.textDark,
-                fontWeight: '500',
+                fontSize: '0.875rem',
+                fontWeight: 600,
               }}
             >
               Password
@@ -109,19 +134,21 @@ const Login = () => {
               placeholder="Enter your password"
               style={{
                 width: '100%',
-                padding: '10px',
-                borderRadius: '6px',
-                border: `1px solid ${COLORS.textLight}`,
-                boxSizing: 'border-box',
+                padding: '10px 12px',
+                borderRadius: '8px',
+                border: `1px solid ${COLORS.border}`,
+                fontSize: '0.925rem',
+                color: COLORS.textDark,
+                outline: 'none',
               }}
             />
           </div>
 
-          {error && <p style={{ color: 'red', fontSize: '0.875rem' }}>{error}</p>}
+          {error && <p style={{ color: COLORS.danger, fontSize: '0.875rem', margin: 0 }}>{error}</p>}
 
           <Button disabled={loading}>{loading ? 'Logging in...' : 'Login'}</Button>
         </form>
-      </div>
+      </motion.div>
     </div>
   );
 };

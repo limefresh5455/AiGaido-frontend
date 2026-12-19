@@ -1,6 +1,18 @@
 import { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { COLORS } from '../constants';
 import { getReferralActivities, type ReferralActivity } from '../services/referralActivityService';
+import Pagination from '../components/Pagination';
+import TableSkeletonRows, { type SkeletonColumnConfig } from '../components/TableSkeletonRows';
+
+const REFERRAL_SKELETON_COLUMNS: SkeletonColumnConfig[] = [
+  { label: 'User', width: '125px', subWidth: '175px' },
+  { label: 'Referral Code', width: '96px' },
+  { label: 'Total Referrals', width: '44px' },
+  { label: 'Paid Referrals', width: '44px' },
+  { label: 'Total Earned', width: '68px' },
+  { label: 'Wallet Balance', width: '68px' },
+];
 
 const ReferralActivities = () => {
   const limit = 50;
@@ -29,149 +41,101 @@ const ReferralActivities = () => {
   }, [offset]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      {error && <p style={{ color: 'red' }}>{error}</p>}
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35 }}
+      className="dashboard-stack"
+    >
+      {error && <p style={{ color: COLORS.danger, margin: 0 }}>{error}</p>}
 
-      <div
-        style={{
-          backgroundColor: COLORS.white,
-          borderRadius: '8px',
-          boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
-          overflowX: 'auto',
-        }}
-      >
-        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-          <thead>
-            <tr
-              style={{
-                backgroundColor: COLORS.background,
-                color: COLORS.textLight,
-                borderBottom: '1px solid #e5e7eb',
-              }}
-            >
-              <th style={{ padding: '16px', fontWeight: 500 }}>User</th>
-              <th style={{ padding: '16px', fontWeight: 500 }}>Referral Code</th>
-              <th style={{ padding: '16px', fontWeight: 500 }}>Total Referrals</th>
-              <th style={{ padding: '16px', fontWeight: 500 }}>Paid Referrals</th>
-              <th style={{ padding: '16px', fontWeight: 500 }}>Total Earned</th>
-              <th style={{ padding: '16px', fontWeight: 500 }}>Wallet Balance</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
+      <p className="sr-only" role="status">
+        {loading ? 'Loading referral activities' : ''}
+      </p>
+
+      <div className="admin-card" style={{ overflow: 'hidden' }}>
+        <div
+          className="table-wrapper"
+          tabIndex={0}
+          role="region"
+          aria-label="Referral activities table"
+          aria-busy={loading}
+        >
+          <table className="admin-table responsive-stacked-table">
+            <thead>
               <tr>
-                <td colSpan={6} style={{ padding: '20px', textAlign: 'center' }}>
-                  Loading activities...
-                </td>
+                <th>User</th>
+                <th>Referral Code</th>
+                <th>Total Referrals</th>
+                <th>Paid Referrals</th>
+                <th>Total Earned</th>
+                <th>Wallet Balance</th>
               </tr>
-            ) : activities.length === 0 ? (
-              <tr>
-                <td colSpan={6} style={{ padding: '20px', textAlign: 'center' }}>
-                  No referral activities found.
-                </td>
-              </tr>
-            ) : (
-              activities.map((activity, index) => (
-                <tr
-                  key={index}
-                  style={{ borderBottom: '1px solid #e5e7eb', transition: 'background-color 0.2s' }}
-                  onMouseOver={(e) => (e.currentTarget.style.backgroundColor = '#f3f4f6')}
-                  onMouseOut={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
-                >
-                  <td style={{ padding: '16px' }}>
-                    <div style={{ fontWeight: 500, color: COLORS.textDark }}>
-                      {activity.user_name}
-                    </div>
-                    <div style={{ fontSize: '0.875rem', color: COLORS.textLight }}>
-                      {activity.user_email}
-                    </div>
-                  </td>
-                  <td style={{ padding: '16px' }}>
-                    <span
-                      style={{
-                        backgroundColor: '#f1f5f9',
-                        padding: '4px 8px',
-                        borderRadius: '4px',
-                        fontFamily: 'monospace',
-                        fontSize: '0.875rem',
-                        color: COLORS.textDark,
-                      }}
-                    >
-                      {activity.referral_code}
-                    </span>
-                  </td>
-                  <td style={{ padding: '16px', fontWeight: 500, color: COLORS.textDark }}>
-                    {activity.referral_count}
-                  </td>
-                  <td style={{ padding: '16px', fontWeight: 500, color: COLORS.textDark }}>
-                    {activity.paid_referral_count}
-                  </td>
-                  <td style={{ padding: '16px', fontWeight: 600, color: '#10b981' }}>
-                    ₹{activity.referral_bonus_payment_get}
-                  </td>
-                  <td style={{ padding: '16px', fontWeight: 600, color: '#3b2c85' }}>
-                    ₹{activity.wallet_balance}
+            </thead>
+            <tbody>
+              {loading ? (
+                <TableSkeletonRows columns={REFERRAL_SKELETON_COLUMNS} rows={8} />
+              ) : activities.length === 0 ? (
+                <tr>
+                  <td colSpan={6} style={{ padding: '24px', textAlign: 'center' }}>
+                    No referral activities found.
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ) : (
+                activities.map((activity, index) => (
+                  <tr key={index}>
+                    <td data-label="User">
+                      <div style={{ fontWeight: 500, color: COLORS.textDark }}>
+                        {activity.user_name}
+                      </div>
+                      <div style={{ fontSize: '0.82rem', color: COLORS.textLight }}>
+                        {activity.user_email}
+                      </div>
+                    </td>
+                    <td data-label="Referral Code">
+                      <span
+                        style={{
+                          backgroundColor: '#f1f5f9',
+                          padding: '4px 8px',
+                          borderRadius: '6px',
+                          fontFamily: 'monospace',
+                          fontSize: '0.84rem',
+                          color: COLORS.textDark,
+                        }}
+                      >
+                        {activity.referral_code}
+                      </span>
+                    </td>
+                    <td data-label="Total Referrals" style={{ fontWeight: 500 }}>
+                      {activity.referral_count}
+                    </td>
+                    <td data-label="Paid Referrals" style={{ fontWeight: 500 }}>
+                      {activity.paid_referral_count}
+                    </td>
+                    <td data-label="Total Earned" style={{ fontWeight: 600, color: '#059669' }}>
+                      ₹{activity.referral_bonus_payment_get}
+                    </td>
+                    <td data-label="Wallet Balance" style={{ fontWeight: 600, color: COLORS.primary }}>
+                      ₹{activity.wallet_balance}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          backgroundColor: COLORS.white,
-          padding: '16px 20px',
-          borderRadius: '8px',
-          boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
-        }}
-      >
-        <div style={{ color: COLORS.textLight, fontSize: '0.875rem' }}>
-          Showing <strong>{activities.length > 0 ? offset + 1 : 0}</strong> to{' '}
-          <strong>{Math.min(offset + limit, total)}</strong> of <strong>{total}</strong> users
-        </div>
-        <div style={{ display: 'flex', gap: '8px' }}>
-          <button
-            disabled={offset === 0 || loading}
-            onClick={() => setOffset(Math.max(0, offset - limit))}
-            style={{
-              padding: '8px 16px',
-              borderRadius: '6px',
-              border: `1px solid ${COLORS.textLight}`,
-              backgroundColor: offset === 0 || loading ? '#f3f4f6' : COLORS.white,
-              color: COLORS.textDark,
-              cursor: offset === 0 || loading ? 'not-allowed' : 'pointer',
-              transition: 'all 0.2s',
-              fontWeight: 500,
-              fontSize: '0.875rem',
-            }}
-          >
-            Previous
-          </button>
-          <button
-            disabled={offset + limit >= total || loading}
-            onClick={() => setOffset(offset + limit)}
-            style={{
-              padding: '8px 16px',
-              borderRadius: '6px',
-              border: `1px solid ${COLORS.textLight}`,
-              backgroundColor: offset + limit >= total || loading ? '#f3f4f6' : COLORS.white,
-              color: COLORS.textDark,
-              cursor: offset + limit >= total || loading ? 'not-allowed' : 'pointer',
-              transition: 'all 0.2s',
-              fontWeight: 500,
-              fontSize: '0.875rem',
-            }}
-          >
-            Next
-          </button>
-        </div>
-      </div>
-    </div>
+      <Pagination
+        offset={offset}
+        limit={limit}
+        total={total}
+        itemCount={activities.length}
+        loading={loading}
+        label="users"
+        onPageChange={setOffset}
+      />
+    </motion.div>
   );
 };
 

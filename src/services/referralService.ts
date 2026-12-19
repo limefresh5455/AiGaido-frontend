@@ -51,7 +51,9 @@ export const referralService = {
     return res.data?.data ?? res.data;
   },
   applyReferral: async (referralCode: string): Promise<ReferralStats> => {
-    const res = await api.post('/referrals/apply', { referral_code: referralCode });
+    const res = await api.post('/referrals/apply', {
+      referral_code: referralCode,
+    });
     return res.data?.data ?? res.data;
   },
   validateReferal: async (referralCode: string): Promise<ReferralStats> => {

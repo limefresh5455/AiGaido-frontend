@@ -1,6 +1,8 @@
 import { useState, useRef } from 'react';
 import type { ChangeEvent, DragEvent } from 'react';
+import { motion } from 'framer-motion';
 import type { PageProps } from './types';
+import { COLORS } from '../constants';
 import { importPlaces } from '../services/placeService';
 import { UploadCloud, FileSpreadsheet, X, AlertCircle, CheckCircle } from 'lucide-react';
 
@@ -75,7 +77,12 @@ const UploadPlace = (_props: PageProps) => {
   };
 
   return (
-    <div style={{ maxWidth: '640px', margin: '40px auto' }}>
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35 }}
+      style={{ maxWidth: '640px', margin: '24px auto' }}
+    >
       <style>
         {`
           @keyframes spin {
@@ -84,21 +91,19 @@ const UploadPlace = (_props: PageProps) => {
           }
         `}
       </style>
-      <div
-        style={{
-          backgroundColor: '#ffffff',
-          borderRadius: '16px',
-          padding: '40px',
-          boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
-        }}
-      >
-        <div style={{ textAlign: 'center', marginBottom: '32px' }}>
+      <div className="admin-card" style={{ padding: 'clamp(20px, 4vw, 36px)' }}>
+        <div style={{ textAlign: 'center', marginBottom: '28px' }}>
           <h2
-            style={{ margin: '0 0 8px 0', color: '#3b2c85', fontSize: '1.5rem', fontWeight: 700 }}
+            style={{
+              margin: '0 0 8px 0',
+              color: COLORS.textDark,
+              fontSize: '1.4rem',
+              fontWeight: 700,
+            }}
           >
             Upload Places
           </h2>
-          <p style={{ margin: 0, color: '#64748b', fontSize: '0.95rem' }}>
+          <p style={{ margin: 0, color: COLORS.textLight, fontSize: '0.925rem' }}>
             Import multiple places directly via Excel or CSV file.
           </p>
         </div>
@@ -109,11 +114,11 @@ const UploadPlace = (_props: PageProps) => {
           onDrop={handleDrop}
           onClick={() => !file && fileInputRef.current?.click()}
           style={{
-            border: `2px dashed ${isDragOver ? '#3b2c85' : '#cbd5e1'}`,
+            border: `2px dashed ${isDragOver ? COLORS.accent : '#cbd5e1'}`,
             borderRadius: '12px',
-            padding: '40px 20px',
+            padding: '36px 20px',
             textAlign: 'center',
-            backgroundColor: isDragOver ? '#f8fafc' : '#ffffff',
+            backgroundColor: isDragOver ? '#f8fafc' : COLORS.white,
             cursor: file ? 'default' : 'pointer',
             transition: 'all 0.2s ease',
             marginBottom: '24px',
@@ -128,7 +133,7 @@ const UploadPlace = (_props: PageProps) => {
           onMouseOut={(e) => {
             if (!file && !isDragOver) {
               e.currentTarget.style.borderColor = '#cbd5e1';
-              e.currentTarget.style.backgroundColor = '#ffffff';
+              e.currentTarget.style.backgroundColor = COLORS.white;
             }
           }}
         >
@@ -144,8 +149,8 @@ const UploadPlace = (_props: PageProps) => {
             <div style={{ pointerEvents: 'none' }}>
               <div
                 style={{
-                  width: '64px',
-                  height: '64px',
+                  width: '60px',
+                  height: '60px',
                   backgroundColor: '#f1f5f9',
                   borderRadius: '50%',
                   display: 'flex',
@@ -154,13 +159,13 @@ const UploadPlace = (_props: PageProps) => {
                   margin: '0 auto 16px auto',
                 }}
               >
-                <UploadCloud size={32} color="#3b2c85" />
+                <UploadCloud size={30} color={COLORS.accent} />
               </div>
               <h4
                 style={{
                   margin: '0 0 8px 0',
                   color: '#334155',
-                  fontSize: '1.1rem',
+                  fontSize: '1.05rem',
                   fontWeight: 600,
                 }}
               >
@@ -175,34 +180,33 @@ const UploadPlace = (_props: PageProps) => {
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                backgroundColor: '#ffffff',
-                border: '1px solid #e2e8f0',
-                borderRadius: '8px',
-                padding: '16px',
-                boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)',
+                backgroundColor: COLORS.white,
+                border: `1px solid ${COLORS.border}`,
+                borderRadius: '10px',
+                padding: '14px',
               }}
             >
               <div
                 style={{
-                  width: '48px',
-                  height: '48px',
+                  width: '44px',
+                  height: '44px',
                   backgroundColor: '#f0fdf4',
                   borderRadius: '8px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  marginRight: '16px',
+                  marginRight: '14px',
                   flexShrink: 0,
                 }}
               >
-                <FileSpreadsheet size={24} color="#16a34a" />
+                <FileSpreadsheet size={22} color="#16a34a" />
               </div>
               <div style={{ flexGrow: 1, textAlign: 'left', overflow: 'hidden' }}>
                 <h5
                   style={{
                     margin: '0 0 4px 0',
-                    color: '#0f172a',
-                    fontSize: '1rem',
+                    color: COLORS.textDark,
+                    fontSize: '0.95rem',
                     fontWeight: 600,
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
@@ -211,7 +215,7 @@ const UploadPlace = (_props: PageProps) => {
                 >
                   {file.name}
                 </h5>
-                <p style={{ margin: 0, color: '#64748b', fontSize: '0.875rem' }}>
+                <p style={{ margin: 0, color: COLORS.textLight, fontSize: '0.84rem' }}>
                   {(file.size / 1024 / 1024).toFixed(2)} MB
                 </p>
               </div>
@@ -234,7 +238,7 @@ const UploadPlace = (_props: PageProps) => {
                 }}
                 onMouseOver={(e) => {
                   e.currentTarget.style.backgroundColor = '#f1f5f9';
-                  e.currentTarget.style.color = '#ef4444';
+                  e.currentTarget.style.color = COLORS.danger;
                 }}
                 onMouseOut={(e) => {
                   e.currentTarget.style.backgroundColor = 'transparent';
@@ -253,9 +257,9 @@ const UploadPlace = (_props: PageProps) => {
             style={{
               display: 'flex',
               alignItems: 'flex-start',
-              padding: '16px',
+              padding: '14px',
               borderRadius: '8px',
-              marginBottom: '24px',
+              marginBottom: '20px',
               backgroundColor: message.includes('successfully') ? '#f0fdf4' : '#fef2f2',
               border: `1px solid ${message.includes('successfully') ? '#bbf7d0' : '#fecaca'}`,
             }}
@@ -264,7 +268,7 @@ const UploadPlace = (_props: PageProps) => {
               {message.includes('successfully') ? (
                 <CheckCircle size={20} color="#16a34a" />
               ) : (
-                <AlertCircle size={20} color="#ef4444" />
+                <AlertCircle size={20} color={COLORS.danger} />
               )}
             </div>
             <div
@@ -285,13 +289,13 @@ const UploadPlace = (_props: PageProps) => {
           disabled={!file || loading}
           style={{
             width: '100%',
-            padding: '14px',
+            padding: '13px',
             borderRadius: '8px',
             border: 'none',
-            backgroundColor: !file ? '#e2e8f0' : '#3b2c85',
-            color: !file ? '#94a3b8' : '#ffffff',
+            backgroundColor: !file ? '#e2e8f0' : COLORS.primary,
+            color: !file ? '#94a3b8' : COLORS.white,
             fontWeight: 600,
-            fontSize: '1rem',
+            fontSize: '0.95rem',
             cursor: !file || loading ? 'not-allowed' : 'pointer',
             transition: 'all 0.2s',
             display: 'flex',
@@ -299,10 +303,10 @@ const UploadPlace = (_props: PageProps) => {
             alignItems: 'center',
           }}
           onMouseOver={(e) => {
-            if (file && !loading) e.currentTarget.style.backgroundColor = '#2a1f63';
+            if (file && !loading) e.currentTarget.style.backgroundColor = COLORS.primaryHover;
           }}
           onMouseOut={(e) => {
-            if (file && !loading) e.currentTarget.style.backgroundColor = '#3b2c85';
+            if (file && !loading) e.currentTarget.style.backgroundColor = COLORS.primary;
           }}
         >
           {loading ? (
@@ -339,7 +343,7 @@ const UploadPlace = (_props: PageProps) => {
           )}
         </button>
       </div>
-    </div>
+    </motion.div>
   );
 };
 

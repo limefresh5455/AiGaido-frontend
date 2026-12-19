@@ -1,11 +1,24 @@
 import { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { COLORS } from '../constants';
 import {
   getPaymentRequests,
   updatePaymentRequestStatus,
   type PaymentRequest,
 } from '../services/paymentService';
+import StatusBadge from '../components/StatusBadge';
+import Pagination from '../components/Pagination';
+import TableSkeletonRows, { type SkeletonColumnConfig } from '../components/TableSkeletonRows';
 import { X, ChevronDown } from 'lucide-react';
+
+const PAYMENT_SKELETON_COLUMNS: SkeletonColumnConfig[] = [
+  { label: 'User', width: '120px', subWidth: '170px' },
+  { label: 'Payment', width: '64px' },
+  { label: 'UPI ID', width: '135px' },
+  { label: 'Status', width: '82px', isPill: true },
+  { label: 'Created At', width: '92px' },
+  { label: 'Processed At', width: '92px' },
+];
 
 const PaymentRequests = () => {
   const limit = 50;
@@ -73,44 +86,46 @@ const PaymentRequests = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filter, offset]);
 
-  const getStatusColor = (status: string) => {
-    switch (status.toUpperCase()) {
-      case 'PENDING':
-        return '#f59e0b'; // yellow
-      case 'REJECTED':
-        return '#ef4444'; // red
-      default:
-        return '#10b981'; // green
-    }
-  };
-
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35 }}
+      className="dashboard-stack"
+    >
       <div
+        className="admin-card"
         style={{
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          backgroundColor: COLORS.white,
-          padding: '20px',
-          borderRadius: '8px',
-          boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
+          flexWrap: 'wrap',
+          gap: '12px',
+          padding: '16px 20px',
+          overflow: 'visible',
+          position: 'relative',
+          zIndex: 20,
         }}
       >
-        <h2 style={{ color: '#3b2c85', fontSize: '1.25rem', margin: 0 }}>Requests</h2>
+        <h2
+          style={{ color: 'var(--text-primary)', fontSize: '1.1rem', fontWeight: 600, margin: 0 }}
+        >
+          Requests
+        </h2>
 
         <div style={{ position: 'relative', minWidth: '180px' }}>
           <div
             onClick={() => setIsFilterDropdownOpen(!isFilterDropdownOpen)}
             style={{
               width: '100%',
-              boxSizing: 'border-box',
-              padding: '10px 16px',
+              padding: '9px 14px',
               borderRadius: '8px',
-              border: isFilterDropdownOpen ? '1px solid #3b2c85' : `1px solid #cbd5e1`,
-              backgroundColor: '#ffffff',
+              border: isFilterDropdownOpen
+                ? `1px solid ${COLORS.accent}`
+                : `1px solid ${COLORS.border}`,
+              backgroundColor: COLORS.white,
               fontSize: '0.875rem',
-              color: '#0f172a',
+              color: COLORS.textDark,
               cursor: 'pointer',
               display: 'flex',
               justifyContent: 'space-between',
@@ -145,14 +160,13 @@ const PaymentRequests = () => {
                   right: 0,
                   width: '100%',
                   marginTop: '8px',
-                  backgroundColor: '#ffffff',
+                  backgroundColor: COLORS.white,
                   borderRadius: '8px',
                   boxShadow:
                     '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
-                  border: '1px solid #e2e8f0',
-                  zIndex: 20,
+                  border: `1px solid ${COLORS.border}`,
+                  zIndex: 25,
                   overflow: 'hidden',
-                  animation: 'fadeIn 0.15s ease-out',
                 }}
               >
                 {[
@@ -165,9 +179,9 @@ const PaymentRequests = () => {
                     key={option.value}
                     onClick={() => handleFilterChange(option.value)}
                     style={{
-                      padding: '10px 16px',
+                      padding: '10px 14px',
                       fontSize: '0.875rem',
-                      color: filter === option.value ? '#3b2c85' : '#334155',
+                      color: filter === option.value ? COLORS.primary : '#334155',
                       cursor: 'pointer',
                       backgroundColor: filter === option.value ? '#f1f5f9' : 'transparent',
                       fontWeight: filter === option.value ? 600 : 400,
@@ -191,146 +205,83 @@ const PaymentRequests = () => {
         </div>
       </div>
 
-      {error && <p style={{ color: 'red' }}>{error}</p>}
+      {error && <p style={{ color: COLORS.danger, margin: 0 }}>{error}</p>}
 
-      <div
-        style={{
-          backgroundColor: COLORS.white,
-          borderRadius: '8px',
-          boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
-          overflowX: 'auto',
-        }}
-      >
-        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-          <thead>
-            <tr
-              style={{
-                backgroundColor: COLORS.background,
-                color: COLORS.textLight,
-                borderBottom: '1px solid #e5e7eb',
-              }}
-            >
-              <th style={{ padding: '16px', fontWeight: 500 }}>User</th>
-              <th style={{ padding: '16px', fontWeight: 500 }}>Payment</th>
-              <th style={{ padding: '16px', fontWeight: 500 }}>UPI ID</th>
-              <th style={{ padding: '16px', fontWeight: 500 }}>Status</th>
-              <th style={{ padding: '16px', fontWeight: 500 }}>Created At</th>
-              <th style={{ padding: '16px', fontWeight: 500 }}>Processed At</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
+      <p className="sr-only" role="status">
+        {loading ? 'Loading payment requests' : ''}
+      </p>
+
+      <div className="admin-card" style={{ overflow: 'hidden' }}>
+        <div
+          className="table-wrapper"
+          tabIndex={0}
+          role="region"
+          aria-label="Payment requests table"
+          aria-busy={loading}
+        >
+          <table className="admin-table responsive-stacked-table">
+            <thead>
               <tr>
-                <td colSpan={6} style={{ padding: '20px', textAlign: 'center' }}>
-                  Loading requests...
-                </td>
+                <th>User</th>
+                <th>Payment</th>
+                <th>UPI ID</th>
+                <th>Status</th>
+                <th>Created At</th>
+                <th>Processed At</th>
               </tr>
-            ) : requests.length === 0 ? (
-              <tr>
-                <td colSpan={6} style={{ padding: '20px', textAlign: 'center' }}>
-                  No requests found.
-                </td>
-              </tr>
-            ) : (
-              requests.map((req) => (
-                <tr
-                  key={req.id}
-                  style={{
-                    borderBottom: '1px solid #e5e7eb',
-                    cursor: 'pointer',
-                    transition: 'background-color 0.2s',
-                  }}
-                  onClick={() => handleRowClick(req)}
-                  onMouseOver={(e) => (e.currentTarget.style.backgroundColor = '#f3f4f6')}
-                  onMouseOut={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
-                >
-                  <td style={{ padding: '16px' }}>
-                    <div>{req.user_name}</div>
-                    <div style={{ fontSize: '0.875rem', color: COLORS.textLight }}>
-                      {req.user_email}
-                    </div>
-                  </td>
-                  <td style={{ padding: '16px', fontWeight: 500 }}>₹{req.payment}</td>
-                  <td style={{ padding: '16px' }}>{req.upi_id}</td>
-                  <td style={{ padding: '16px' }}>
-                    <span
-                      style={{
-                        padding: '4px 12px',
-                        borderRadius: '9999px',
-                        fontSize: '0.875rem',
-                        fontWeight: 500,
-                        backgroundColor: `${getStatusColor(req.status)}20`,
-                        color: getStatusColor(req.status),
-                      }}
-                    >
-                      {req.status}
-                    </span>
-                  </td>
-                  <td style={{ padding: '16px', color: COLORS.textLight }}>
-                    {new Date(req.created_at).toLocaleDateString()}
-                  </td>
-                  <td style={{ padding: '16px', color: COLORS.textLight }}>
-                    {req.processed_at ? new Date(req.processed_at).toLocaleDateString() : '-'}
+            </thead>
+            <tbody>
+              {loading ? (
+                <TableSkeletonRows columns={PAYMENT_SKELETON_COLUMNS} rows={8} />
+              ) : requests.length === 0 ? (
+                <tr>
+                  <td colSpan={6} style={{ padding: '24px', textAlign: 'center' }}>
+                    No requests found.
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ) : (
+                requests.map((req) => (
+                  <tr
+                    key={req.id}
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => handleRowClick(req)}
+                  >
+                    <td data-label="User">
+                      <div style={{ fontWeight: 500, color: COLORS.textDark }}>{req.user_name}</div>
+                      <div style={{ fontSize: '0.82rem', color: COLORS.textLight }}>
+                        {req.user_email}
+                      </div>
+                    </td>
+                    <td data-label="Payment" style={{ fontWeight: 600 }}>
+                      ₹{req.payment}
+                    </td>
+                    <td data-label="UPI ID">{req.upi_id}</td>
+                    <td data-label="Status">
+                      <StatusBadge label={req.status} />
+                    </td>
+                    <td data-label="Created At" style={{ color: COLORS.textLight }}>
+                      {new Date(req.created_at).toLocaleDateString()}
+                    </td>
+                    <td data-label="Processed At" style={{ color: COLORS.textLight }}>
+                      {req.processed_at ? new Date(req.processed_at).toLocaleDateString() : '-'}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          backgroundColor: COLORS.white,
-          padding: '16px 20px',
-          borderRadius: '8px',
-          boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
-        }}
-      >
-        <div style={{ color: COLORS.textLight, fontSize: '0.875rem' }}>
-          Showing <strong>{requests.length > 0 ? offset + 1 : 0}</strong> to{' '}
-          <strong>{Math.min(offset + limit, total)}</strong> of <strong>{total}</strong> requests
-        </div>
-        <div style={{ display: 'flex', gap: '8px' }}>
-          <button
-            disabled={offset === 0 || loading}
-            onClick={() => setOffset(Math.max(0, offset - limit))}
-            style={{
-              padding: '8px 16px',
-              borderRadius: '6px',
-              border: `1px solid ${COLORS.textLight}`,
-              backgroundColor: offset === 0 || loading ? '#f3f4f6' : COLORS.white,
-              color: COLORS.textDark,
-              cursor: offset === 0 || loading ? 'not-allowed' : 'pointer',
-              transition: 'all 0.2s',
-              fontWeight: 500,
-              fontSize: '0.875rem',
-            }}
-          >
-            Previous
-          </button>
-          <button
-            disabled={offset + limit >= total || loading}
-            onClick={() => setOffset(offset + limit)}
-            style={{
-              padding: '8px 16px',
-              borderRadius: '6px',
-              border: `1px solid ${COLORS.textLight}`,
-              backgroundColor: offset + limit >= total || loading ? '#f3f4f6' : COLORS.white,
-              color: COLORS.textDark,
-              cursor: offset + limit >= total || loading ? 'not-allowed' : 'pointer',
-              transition: 'all 0.2s',
-              fontWeight: 500,
-              fontSize: '0.875rem',
-            }}
-          >
-            Next
-          </button>
-        </div>
-      </div>
+      <Pagination
+        offset={offset}
+        limit={limit}
+        total={total}
+        itemCount={requests.length}
+        loading={loading}
+        label="requests"
+        onPageChange={setOffset}
+      />
 
       {isModalOpen && selectedRequest && (
         <div
@@ -344,25 +295,27 @@ const PaymentRequests = () => {
             justifyContent: 'center',
             zIndex: 100,
             padding: '16px',
-            boxSizing: 'border-box',
           }}
         >
-          <div
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.2 }}
             style={{
-              backgroundColor: '#ffffff',
+              backgroundColor: COLORS.white,
               padding: '24px',
               borderRadius: '16px',
               width: '100%',
               maxWidth: '480px',
               boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
               position: 'relative',
-              boxSizing: 'border-box',
-              maxHeight: '90vh',
+              maxHeight: '90dvh',
               overflowY: 'auto',
             }}
           >
             <button
               onClick={handleCloseModal}
+              aria-label="Close modal"
               style={{
                 position: 'absolute',
                 top: '20px',
@@ -392,7 +345,9 @@ const PaymentRequests = () => {
             </button>
 
             <div style={{ marginBottom: '24px' }}>
-              <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600, color: '#3b2c85' }}>
+              <h3
+                style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600, color: COLORS.primary }}
+              >
                 Review Request
               </h3>
             </div>
@@ -497,10 +452,10 @@ const PaymentRequests = () => {
                   width: '100%',
                   padding: '10px 12px',
                   borderRadius: '8px',
-                  border: isStatusDropdownOpen ? '1px solid #3b2c85' : '1px solid #cbd5e1',
-                  backgroundColor: '#ffffff',
+                  border: isStatusDropdownOpen ? `1px solid ${COLORS.accent}` : '1px solid #cbd5e1',
+                  backgroundColor: COLORS.white,
                   fontSize: '0.875rem',
-                  color: '#0f172a',
+                  color: COLORS.textDark,
                   cursor: 'pointer',
                   display: 'flex',
                   justifyContent: 'space-between',
@@ -533,11 +488,11 @@ const PaymentRequests = () => {
                       left: 0,
                       right: 0,
                       marginTop: '8px',
-                      backgroundColor: '#ffffff',
+                      backgroundColor: COLORS.white,
                       borderRadius: '8px',
                       boxShadow:
                         '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
-                      border: '1px solid #e2e8f0',
+                      border: `1px solid ${COLORS.border}`,
                       zIndex: 20,
                       overflow: 'hidden',
                     }}
@@ -552,7 +507,7 @@ const PaymentRequests = () => {
                         style={{
                           padding: '10px 16px',
                           fontSize: '0.875rem',
-                          color: newStatus === option ? '#3b2c85' : '#334155',
+                          color: newStatus === option ? COLORS.primary : '#334155',
                           cursor: 'pointer',
                           backgroundColor: newStatus === option ? '#f1f5f9' : 'transparent',
                           fontWeight: newStatus === option ? 600 : 400,
@@ -597,14 +552,13 @@ const PaymentRequests = () => {
                   borderRadius: '8px',
                   border: '1px solid #cbd5e1',
                   minHeight: '80px',
-                  boxSizing: 'border-box',
                   outline: 'none',
                   resize: 'vertical',
                   fontSize: '0.875rem',
-                  color: '#0f172a',
+                  color: COLORS.textDark,
                   transition: 'border-color 0.2s',
                 }}
-                onFocus={(e) => (e.currentTarget.style.borderColor = '#3b2c85')}
+                onFocus={(e) => (e.currentTarget.style.borderColor = COLORS.accent)}
                 onBlur={(e) => (e.currentTarget.style.borderColor = '#cbd5e1')}
               />
             </div>
@@ -620,19 +574,8 @@ const PaymentRequests = () => {
               <button
                 onClick={handleCloseModal}
                 disabled={updating}
-                style={{
-                  padding: '8px 16px',
-                  borderRadius: '8px',
-                  border: '1px solid #e2e8f0',
-                  backgroundColor: '#ffffff',
-                  color: '#475569',
-                  fontWeight: 600,
-                  fontSize: '0.875rem',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s',
-                }}
-                onMouseOver={(e) => (e.currentTarget.style.backgroundColor = '#f8fafc')}
-                onMouseOut={(e) => (e.currentTarget.style.backgroundColor = '#ffffff')}
+                className="action-chip-btn"
+                style={{ padding: '8px 16px', fontSize: '0.875rem', fontWeight: 600 }}
               >
                 Cancel
               </button>
@@ -643,26 +586,28 @@ const PaymentRequests = () => {
                   padding: '8px 20px',
                   borderRadius: '8px',
                   border: 'none',
-                  backgroundColor: '#3b2c85',
-                  color: '#ffffff',
+                  backgroundColor: COLORS.primary,
+                  color: COLORS.white,
                   fontWeight: 600,
                   fontSize: '0.875rem',
                   cursor: 'pointer',
-                  transition: 'all 0.2s',
+                  transition: 'background-color 0.2s',
                   opacity: updating ? 0.7 : 1,
                 }}
                 onMouseOver={(e) =>
-                  !updating && (e.currentTarget.style.backgroundColor = '#2a1f63')
+                  !updating && (e.currentTarget.style.backgroundColor = COLORS.primaryHover)
                 }
-                onMouseOut={(e) => !updating && (e.currentTarget.style.backgroundColor = '#3b2c85')}
+                onMouseOut={(e) =>
+                  !updating && (e.currentTarget.style.backgroundColor = COLORS.primary)
+                }
               >
                 {updating ? 'Updating...' : 'Save Changes'}
               </button>
             </div>
-          </div>
+          </motion.div>
         </div>
       )}
-    </div>
+    </motion.div>
   );
 };
 
