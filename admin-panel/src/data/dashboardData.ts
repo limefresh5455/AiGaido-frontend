@@ -28,6 +28,13 @@ export interface RecentActivityItem {
   avatarColor: string;
 }
 
+export interface UserActivityLog {
+  id: string;
+  action: string;
+  detail: string;
+  time: string;
+}
+
 export interface DashboardUser {
   id: string;
   name: string;
@@ -36,6 +43,16 @@ export interface DashboardUser {
   status: UserStatus;
   lastLogin: string;
   avatarBg: string;
+  phone: string;
+  location: string;
+  joinedAt: string;
+  referralCode: string;
+  placesVisited: number;
+  savedPlaces: number;
+  totalSpent: string;
+  credits: number;
+  device: string;
+  recentLogs: UserActivityLog[];
 }
 
 export const DASHBOARD_STATS: DashboardStatItem[] = [
@@ -146,6 +163,20 @@ export const INITIAL_DASHBOARD_USERS: DashboardUser[] = [
     status: 'Active',
     lastLogin: 'Jan 15, 2025 18:22 PM',
     avatarBg: '#0ea5e9',
+    phone: '+91 98201 44210',
+    location: 'Mumbai, India',
+    joinedAt: 'Aug 12, 2024',
+    referralCode: 'ALEX2025',
+    placesVisited: 42,
+    savedPlaces: 18,
+    totalSpent: '₹2,490',
+    credits: 320,
+    device: 'iPhone 15 Pro • iOS 18.1',
+    recentLogs: [
+      { id: 'l1', action: 'Unlocked place details', detail: 'Marine Drive Heritage Walk', time: '2 hours ago' },
+      { id: 'l2', action: 'Renewed Pro plan', detail: 'UPI AutoPay • ₹499', time: '3 days ago' },
+      { id: 'l3', action: 'Referred new user', detail: 'Earned +50 referral credits', time: '1 week ago' },
+    ],
   },
   {
     id: 'usr-2',
@@ -155,6 +186,19 @@ export const INITIAL_DASHBOARD_USERS: DashboardUser[] = [
     status: 'Flagged',
     lastLogin: 'Jan 18, 2025 1:42 PM',
     avatarBg: '#f59e0b',
+    phone: '+91 98711 23094',
+    location: 'Bengaluru, India',
+    joinedAt: 'Oct 04, 2024',
+    referralCode: 'SARAH88',
+    placesVisited: 14,
+    savedPlaces: 9,
+    totalSpent: '₹0',
+    credits: 60,
+    device: 'Pixel 8 • Android 15',
+    recentLogs: [
+      { id: 'l4', action: 'Rate limit warning', detail: 'Rapid API requests on Discovery', time: '5 hours ago' },
+      { id: 'l5', action: 'Saved place', detail: 'Cubbon Park Botanical Trail', time: '2 days ago' },
+    ],
   },
   {
     id: 'usr-3',
@@ -164,6 +208,19 @@ export const INITIAL_DASHBOARD_USERS: DashboardUser[] = [
     status: 'Active',
     lastLogin: 'Jan 23, 2025 8:47 PM',
     avatarBg: '#6366f1',
+    phone: '+91 99102 77812',
+    location: 'New Delhi, India',
+    joinedAt: 'May 19, 2024',
+    referralCode: 'MVANCEPRO',
+    placesVisited: 96,
+    savedPlaces: 41,
+    totalSpent: '₹12,990',
+    credits: 1240,
+    device: 'Samsung Galaxy S24 • Android 15',
+    recentLogs: [
+      { id: 'l6', action: 'Verified check-in', detail: 'Humayun Tomb Complex', time: '1 day ago' },
+      { id: 'l7', action: 'Team seat added', detail: 'Enterprise workspace updated', time: '5 days ago' },
+    ],
   },
   {
     id: 'usr-4',
@@ -173,6 +230,19 @@ export const INITIAL_DASHBOARD_USERS: DashboardUser[] = [
     status: 'Suspended',
     lastLogin: 'Jan 27, 2025 12:13 PM',
     avatarBg: '#ec4899',
+    phone: '+91 97650 31029',
+    location: 'Pune, India',
+    joinedAt: 'Nov 22, 2024',
+    referralCode: 'ELENA50',
+    placesVisited: 23,
+    savedPlaces: 11,
+    totalSpent: '₹999',
+    credits: 0,
+    device: 'iPhone 14 • iOS 17.6',
+    recentLogs: [
+      { id: 'l8', action: 'Account suspended', detail: 'Manual moderation review #412', time: '2 days ago' },
+      { id: 'l9', action: 'Withdrawal rejected', detail: 'Duplicate referral verification', time: '3 days ago' },
+    ],
   },
 ];
 

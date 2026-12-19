@@ -17,8 +17,8 @@ const Sidebar = ({ isOpen, toggleSidebar }: SidebarProps) => {
 
   const links = [
     { name: 'Dashboard', path: ROUTES.DASHBOARD, icon: <LayoutDashboard size={19} /> },
-    { name: 'Payments', path: ROUTES.PAYMENT_REQUESTS, icon: <CreditCard size={19} /> },
     { name: 'Referral Activities', path: ROUTES.REFERRAL_ACTIVITIES, icon: <Users size={19} /> },
+    { name: 'Payments', path: ROUTES.PAYMENT_REQUESTS, icon: <CreditCard size={19} /> },
     { name: 'Upload Place', path: ROUTES.UPLOAD_PLACE, icon: <Upload size={19} /> },
   ];
 

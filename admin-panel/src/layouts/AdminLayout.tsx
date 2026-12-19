@@ -28,7 +28,9 @@ const AdminLayout = ({ children }: AdminLayoutProps) => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  const pageTitle = PAGE_TITLES[location.pathname] ?? 'Admin Panel';
+  const pageTitle = location.pathname.startsWith('/users/')
+    ? 'User Profile'
+    : (PAGE_TITLES[location.pathname] ?? 'Admin Panel');
 
   return (
     <div className="layout-container">

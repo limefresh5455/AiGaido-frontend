@@ -1,8 +1,10 @@
-import { useState } from 'react';
-import { MoreHorizontal } from 'lucide-react';
+import { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Search } from 'lucide-react';
 import SectionCard from './SectionCard';
 import StatusBadge from './StatusBadge';
 import type { DashboardUser, UserStatus } from '../data/dashboardData';
+import { getInitials } from '../utils/formatters';
 
 interface UsersTableProps {
   initialUsers: DashboardUser[];
@@ -10,20 +12,24 @@ interface UsersTableProps {
 
 type StatusFilter = 'All' | UserStatus;
 
-const getInitials = (name: string) =>
-  name
-    .split(' ')
-    .map((part) => part[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 2);
-
 const UsersTable = ({ initialUsers }: UsersTableProps) => {
+  const navigate = useNavigate();
   const [users, setUsers] = useState<DashboardUser[]>(initialUsers);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('All');
+  const [searchQuery, setSearchQuery] = useState('');
 
-  const filteredUsers =
-    statusFilter === 'All' ? users : users.filter((user) => user.status === statusFilter);
+  const filteredUsers = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    return users.filter((user) => {
+      if (statusFilter !== 'All' && user.status !== statusFilter) return false;
+      if (!query) return true;
+      return (
+        user.name.toLowerCase().includes(query) ||
+        user.email.toLowerCase().includes(query) ||
+        user.role.toLowerCase().includes(query)
+      );
+    });
+  }, [users, statusFilter, searchQuery]);
 
   const toggleUserSuspension = (id: string) => {
     setUsers((prev) =>
@@ -41,27 +47,31 @@ const UsersTable = ({ initialUsers }: UsersTableProps) => {
       noPaddingBody
       delay={0.22}
       action={
-        <select
-          aria-label="Filter users by status"
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-          style={{
-            padding: '6px 12px',
-            borderRadius: '8px',
-            border: '1px solid var(--border-color)',
-            backgroundColor: 'var(--bg-surface)',
-            color: 'var(--text-secondary)',
-            fontSize: '0.82rem',
-            fontWeight: 500,
-            cursor: 'pointer',
-            outline: 'none',
-          }}
-        >
-          <option value="All">All Items</option>
-          <option value="Active">Active</option>
-          <option value="Flagged">Flagged</option>
-          <option value="Suspended">Suspended</option>
-        </select>
+        <div className="card-header-actions">
+          <div className="card-header-search">
+            <Search size={15} color="var(--text-muted)" style={{ flexShrink: 0 }} />
+            <input
+              type="search"
+              aria-label="Search users"
+              placeholder="Search name, email, or role..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+
+          <select
+            aria-label="Filter users by status"
+            className="filter-select"
+            style={{ padding: '6px 12px', boxShadow: 'none', flexShrink: 0 }}
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
+          >
+            <option value="All">All Items</option>
+            <option value="Active">Active</option>
+            <option value="Flagged">Flagged</option>
+            <option value="Suspended">Suspended</option>
+          </select>
+        </div>
       }
     >
       <div className="table-wrapper" tabIndex={0} role="region" aria-label="Recent users table">
@@ -79,8 +89,11 @@ const UsersTable = ({ initialUsers }: UsersTableProps) => {
           <tbody>
             {filteredUsers.length === 0 ? (
               <tr>
-                <td colSpan={6} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '24px' }}>
-                  No users match the selected filter.
+                <td
+                  colSpan={6}
+                  style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '24px' }}
+                >
+                  No users match your search or filter.
                 </td>
               </tr>
             ) : (
@@ -119,16 +132,20 @@ const UsersTable = ({ initialUsers }: UsersTableProps) => {
                   <td data-label="Status">
                     <StatusBadge label={user.status} />
                   </td>
-                  <td data-label="Last Login" style={{ color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                  <td
+                    data-label="Last Login"
+                    style={{ color: 'var(--text-muted)', whiteSpace: 'nowrap' }}
+                  >
                     {user.lastLogin}
                   </td>
                   <td data-label="Actions">
                     <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                      <button type="button" className="action-chip-btn">
+                      <button
+                        type="button"
+                        className="action-chip-btn"
+                        onClick={() => navigate(`/users/${user.id}`, { state: { user } })}
+                      >
                         View
-                      </button>
-                      <button type="button" className="action-chip-btn">
-                        Edit
                       </button>
                       <button
                         type="button"
@@ -136,14 +153,6 @@ const UsersTable = ({ initialUsers }: UsersTableProps) => {
                         onClick={() => toggleUserSuspension(user.id)}
                       >
                         {user.status === 'Suspended' ? 'Restore' : 'Ban/Suspend'}
-                      </button>
-                      <button
-                        type="button"
-                        className="action-chip-btn"
-                        aria-label={`More actions for ${user.name}`}
-                        style={{ padding: '5px 7px', display: 'inline-flex', alignItems: 'center' }}
-                      >
-                        <MoreHorizontal size={14} />
                       </button>
                     </div>
                   </td>
@@ -158,4 +167,3 @@ const UsersTable = ({ initialUsers }: UsersTableProps) => {
 };
 
 export default UsersTable;
-
