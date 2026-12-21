@@ -5,4 +5,7 @@ export interface ButtonProps {
   onClick?: () => void;
   variant?: 'primary' | 'secondary' | 'outline';
   disabled?: boolean;
+  type?: 'button' | 'submit' | 'reset';
 }
+
+export type BadgeVariant = 'success' | 'warning' | 'danger' | 'info' | 'neutral';

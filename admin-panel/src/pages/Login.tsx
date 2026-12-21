@@ -1,19 +1,24 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { COLORS, ROUTES } from '../constants';
+import AuthCard from '../components/AuthCard';
 import Button from '../components/Button';
+import PasswordField from '../components/PasswordField';
 import { loginUser } from '../services/authService';
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const navigate = useNavigate();
+  const location = useLocation();
+  const notice = (location.state as { notice?: string } | null)?.notice;
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !password) {
+    if (!email.trim() || !password) {
       setError('Please enter both email and password.');
       return;
     }
@@ -21,108 +26,108 @@ const Login = () => {
     setLoading(true);
     setError('');
 
-    const result = await loginUser({ email, password });
+    const result = await loginUser({ email: email.trim(), password });
     if (result.success) {
-      const token = result.data?.token || result.data?.data?.token || result.data?.access_token;
+      const token =
+        result.data?.access_token ||
+        result.data?.data?.access_token ||
+        result.data?.token ||
+        result.data?.data?.token;
 
       if (token) {
         localStorage.setItem('token', token);
       } else {
-        localStorage.setItem('token', 'true');
+        setError('Invalid authentication token received.');
+        setLoading(false);
+        return;
       }
 
-      navigate(ROUTES.PAYMENT_REQUESTS);
-    } else {
+      navigate(ROUTES.DASHBOARD);
+    } else if ('message' in result) {
       setError(result.message);
     }
     setLoading(false);
   };
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        minHeight: '100vh',
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: COLORS.background,
-      }}
-    >
-      <div
-        style={{
-          backgroundColor: COLORS.white,
-          padding: '40px',
-          borderRadius: '8px',
-          boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
-          width: '100%',
-          maxWidth: '400px',
-        }}
+    <AuthCard title="AiGaido Admin" subtitle="Sign in to access the administration dashboard.">
+      <form
+        onSubmit={handleLogin}
+        style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
       >
-        <h2 style={{ textAlign: 'center', color: COLORS.primary, marginBottom: '30px' }}>
-          AiGaido Admin
-        </h2>
-
-        <form
-          onSubmit={handleLogin}
-          style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}
-        >
-          <div>
-            <label
-              style={{
-                display: 'block',
-                marginBottom: '8px',
-                color: COLORS.textDark,
-                fontWeight: '500',
-              }}
-            >
-              Email
-            </label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="user@example.com"
-              style={{
-                width: '100%',
-                padding: '10px',
-                borderRadius: '6px',
-                border: `1px solid ${COLORS.textLight}`,
-                boxSizing: 'border-box',
-              }}
-            />
+        {notice && !error && (
+          <div
+            role="status"
+            style={{
+              padding: '10px 12px',
+              borderRadius: '8px',
+              backgroundColor: '#ecfdf5',
+              border: '1px solid #a7f3d0',
+              color: '#065f46',
+              fontSize: '0.84rem',
+              fontWeight: 500,
+            }}
+          >
+            {notice}
           </div>
-          <div>
-            <label
-              style={{
-                display: 'block',
-                marginBottom: '8px',
-                color: COLORS.textDark,
-                fontWeight: '500',
-              }}
-            >
-              Password
-            </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
-              style={{
-                width: '100%',
-                padding: '10px',
-                borderRadius: '6px',
-                border: `1px solid ${COLORS.textLight}`,
-                boxSizing: 'border-box',
-              }}
-            />
-          </div>
+        )}
 
-          {error && <p style={{ color: 'red', fontSize: '0.875rem' }}>{error}</p>}
+        <div className="form-field">
+          <label htmlFor="login-email" className="form-label">
+            Email
+          </label>
+          <input
+            id="login-email"
+            name="email"
+            type="email"
+            autoComplete="username"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="admin@example.com"
+            className="form-input"
+            required
+          />
+        </div>
 
-          <Button disabled={loading}>{loading ? 'Logging in...' : 'Login'}</Button>
-        </form>
-      </div>
-    </div>
+        <PasswordField
+          id="login-password"
+          name="password"
+          label="Password"
+          autoComplete="current-password"
+          placeholder="Enter your password"
+          value={password}
+          show={showPassword}
+          onToggleShow={() => setShowPassword((prev) => !prev)}
+          onChange={setPassword}
+        />
+
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '-4px' }}>
+          <Link
+            to={ROUTES.FORGOT_PASSWORD}
+            state={{ email: email.trim() }}
+            style={{
+              fontSize: '0.84rem',
+              fontWeight: 600,
+              color: '#7c3aed',
+              textDecoration: 'none',
+            }}
+          >
+            Forgot password?
+          </Link>
+        </div>
+
+        {error && (
+          <p role="alert" style={{ color: COLORS.danger, fontSize: '0.85rem', margin: 0 }}>
+            {error}
+          </p>
+        )}
+
+        <Button disabled={loading}>{loading ? 'Logging in...' : 'Login'}</Button>
+      </form>
+    </AuthCard>
   );
 };
 

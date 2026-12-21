@@ -22,7 +22,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
 import LinearGradient from 'react-native-linear-gradient';
 import { useQuery } from '@tanstack/react-query';
-import { referralService, ReferralItem, WithdrawalItem } from '../services/referralService';
+import {
+  referralService,
+  ReferralItem,
+  WithdrawalItem,
+} from '../services/referralService';
 
 type ReferralScreenProps = {
   navigation: any;
@@ -43,16 +47,21 @@ export default function ReferralScreen({ navigation }: ReferralScreenProps) {
 
   const [isHistoryModalVisible, setIsHistoryModalVisible] = useState(false);
 
-  const { data: withdrawalData, isLoading: isWithdrawalLoading, refetch: refetchWithdrawals } = useQuery({
+  const {
+    data: withdrawalData,
+    isLoading: isWithdrawalLoading,
+    refetch: refetchWithdrawals,
+  } = useQuery({
     queryKey: ['myWithdrawals'],
     queryFn: referralService.getWithdrawals,
   });
-  
+
   const totalWithdrawals = withdrawalData?.total ?? 0;
   const withdrawalsList: WithdrawalItem[] = withdrawalData?.data ?? [];
 
   const referralCode = data?.referral_code ?? '—';
-  const playStoreLink = 'https://play.google.com/store/apps/details?id=com.geomap.ai';
+  const playStoreLink =
+    'https://play.google.com/store/apps/details?id=com.geomap.ai';
   const referralLink = 'play.google.com/store/apps/details?id=com.geomap.ai';
   const totalReferrals = data?.total_referrals ?? 0;
   const totalCommission = data?.total_commission_earned_inr ?? 0;
@@ -104,7 +113,10 @@ export default function ReferralScreen({ navigation }: ReferralScreenProps) {
       refetch();
       refetchWithdrawals();
     } catch (err: any) {
-      Alert.alert('Error', err?.response?.data?.message || 'Failed to submit withdrawal request.');
+      Alert.alert(
+        'Error',
+        err?.response?.data?.message || 'Failed to submit withdrawal request.',
+      );
     } finally {
       setIsWithdrawing(false);
     }
@@ -135,12 +147,18 @@ export default function ReferralScreen({ navigation }: ReferralScreenProps) {
     }
   };
 
-  const renderReferralItem = ({ item, index }: { item: ReferralItem; index: number }) => {
+  const renderReferralItem = ({
+    item,
+    index,
+  }: {
+    item: ReferralItem;
+    index: number;
+  }) => {
     const statusColors = getStatusColor(item.status);
     const initials = item.referee_name
       ? item.referee_name
           .split(' ')
-          .map((n) => n[0])
+          .map(n => n[0])
           .join('')
           .toUpperCase()
           .slice(0, 2)
@@ -163,13 +181,17 @@ export default function ReferralScreen({ navigation }: ReferralScreenProps) {
 
         {/* Right side */}
         <View style={styles.historyRight}>
-          <View style={[styles.statusBadge, { backgroundColor: statusColors.bg }]}>
+          <View
+            style={[styles.statusBadge, { backgroundColor: statusColors.bg }]}
+          >
             <Text style={[styles.statusText, { color: statusColors.text }]}>
               {item.status}
             </Text>
           </View>
           {item.commission_earned_inr > 0 ? (
-            <Text style={styles.historyCredits}>+₹{item.commission_earned_inr}</Text>
+            <Text style={styles.historyCredits}>
+              +₹{item.commission_earned_inr}
+            </Text>
           ) : item.credits_earned > 0 ? (
             <Text style={styles.historyCredits}>+{item.credits_earned} cr</Text>
           ) : null}
@@ -189,7 +211,10 @@ export default function ReferralScreen({ navigation }: ReferralScreenProps) {
         end={{ x: 1, y: 1 }}
         style={styles.header}
       >
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={styles.backBtn}
+        >
           <Icon name="arrow-back" size={22} color="#ffffff" />
         </TouchableOpacity>
         <View style={styles.headerCenter}>
@@ -239,7 +264,10 @@ export default function ReferralScreen({ navigation }: ReferralScreenProps) {
                     color={copied ? '#10b981' : '#7c3aed'}
                   />
                   <Text
-                    style={[styles.copyBtnText, copied && styles.copyBtnTextCopied]}
+                    style={[
+                      styles.copyBtnText,
+                      copied && styles.copyBtnTextCopied,
+                    ]}
                   >
                     {copied ? 'Copied!' : 'Copy'}
                   </Text>
@@ -269,7 +297,12 @@ export default function ReferralScreen({ navigation }: ReferralScreenProps) {
                 <Text style={styles.summaryLabel}>Total Referrals</Text>
               </View>
               <View style={[styles.summaryCard, { marginLeft: 8 }]}>
-                <View style={[styles.summaryIconWrap, { backgroundColor: '#ecfdf5' }]}>
+                <View
+                  style={[
+                    styles.summaryIconWrap,
+                    { backgroundColor: '#ecfdf5' },
+                  ]}
+                >
                   <Icon name="gift-outline" size={22} color="#10b981" />
                 </View>
                 <Text style={[styles.summaryValue, { color: '#10b981' }]}>
@@ -285,8 +318,8 @@ export default function ReferralScreen({ navigation }: ReferralScreenProps) {
                 <Text style={styles.walletLabel}>Wallet Balance</Text>
                 <Text style={styles.walletAmount}>₹{walletBalance}</Text>
               </View>
-              <TouchableOpacity 
-                style={styles.withdrawBtn} 
+              <TouchableOpacity
+                style={styles.withdrawBtn}
                 activeOpacity={0.8}
                 onPress={() => setIsWithdrawModalVisible(true)}
               >
@@ -296,14 +329,16 @@ export default function ReferralScreen({ navigation }: ReferralScreenProps) {
             </View>
 
             {/* ── Withdrawal History Card ── */}
-            <TouchableOpacity 
-              style={styles.walletCard} 
+            <TouchableOpacity
+              style={styles.walletCard}
               activeOpacity={0.8}
               onPress={() => setIsHistoryModalVisible(true)}
             >
               <View style={styles.walletLeft}>
                 <Text style={styles.walletLabel}>Withdrawal History</Text>
-                <Text style={styles.historyCountText}>{totalWithdrawals} Transactions</Text>
+                <Text style={styles.historyCountText}>
+                  {totalWithdrawals} Transactions
+                </Text>
               </View>
               <Icon name="chevron-forward-outline" size={20} color="#9ca3af" />
             </TouchableOpacity>
@@ -327,10 +362,12 @@ export default function ReferralScreen({ navigation }: ReferralScreenProps) {
               ) : (
                 <FlatList
                   data={referrals}
-                  keyExtractor={(item) => item.id.toString()}
+                  keyExtractor={item => item.id.toString()}
                   renderItem={renderReferralItem}
                   scrollEnabled={false}
-                  ItemSeparatorComponent={() => <View style={styles.separator} />}
+                  ItemSeparatorComponent={() => (
+                    <View style={styles.separator} />
+                  )}
                 />
               )}
             </View>
@@ -349,62 +386,64 @@ export default function ReferralScreen({ navigation }: ReferralScreenProps) {
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           style={styles.modalOverlay}
         >
-          <TouchableOpacity 
-            style={{ flex: 1 }} 
-            activeOpacity={1} 
-            onPress={() => Keyboard.dismiss()} 
+          <TouchableOpacity
+            style={{ flex: 1 }}
+            activeOpacity={1}
+            onPress={() => Keyboard.dismiss()}
           />
           <View style={[styles.modalContainer, { maxHeight: '85%' }]}>
-                <View style={styles.modalHeader}>
-                  <Text style={styles.modalTitle}>Withdraw Funds</Text>
-                  <TouchableOpacity onPress={() => setIsWithdrawModalVisible(false)}>
-                    <Icon name="close" size={24} color="#6b7280" />
-                  </TouchableOpacity>
-                </View>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Withdraw Funds</Text>
+              <TouchableOpacity
+                onPress={() => setIsWithdrawModalVisible(false)}
+              >
+                <Icon name="close" size={24} color="#6b7280" />
+              </TouchableOpacity>
+            </View>
 
-                <ScrollView 
-                  style={styles.modalBody}
-                  showsVerticalScrollIndicator={false}
-                  keyboardShouldPersistTaps="handled"
-                >
-                  <Text style={styles.balanceHeader}>Available Balance: ₹{walletBalance}</Text>
-                  
+            <ScrollView
+              style={styles.modalBody}
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+            >
+              <Text style={styles.balanceHeader}>
+                Available Balance: ₹{walletBalance}
+              </Text>
 
+              <Text style={styles.inputLabel}>Amount (₹)</Text>
+              <TextInput
+                style={styles.inputField}
+                placeholder="Min. ₹100"
+                placeholderTextColor="#9ca3af"
+                keyboardType="numeric"
+                value={withdrawAmount}
+                onChangeText={setWithdrawAmount}
+              />
 
-                  <Text style={styles.inputLabel}>Amount (₹)</Text>
-                  <TextInput
-                    style={styles.inputField}
-                    placeholder="Min. ₹100"
-                    placeholderTextColor="#9ca3af"
-                    keyboardType="numeric"
-                    value={withdrawAmount}
-                    onChangeText={setWithdrawAmount}
-                  />
+              <Text style={styles.inputLabel}>UPI ID</Text>
+              <TextInput
+                style={styles.inputField}
+                placeholder="e.g. 9876543210@upi"
+                placeholderTextColor="#9ca3af"
+                value={upiId}
+                onChangeText={setUpiId}
+                autoCapitalize="none"
+              />
+            </ScrollView>
 
-                  <Text style={styles.inputLabel}>UPI ID</Text>
-                  <TextInput
-                    style={styles.inputField}
-                    placeholder="e.g. 9876543210@upi"
-                    placeholderTextColor="#9ca3af"
-                    value={upiId}
-                    onChangeText={setUpiId}
-                    autoCapitalize="none"
-                  />
-                </ScrollView>
-
-                <TouchableOpacity 
-                  style={styles.submitBtn} 
-                  activeOpacity={0.8}
-                  onPress={handleSubmitWithdrawal}
-                  disabled={isWithdrawing}
-                >
-                  {isWithdrawing ? (
-                    <ActivityIndicator color="#ffffff" />
-                  ) : (
-                    <Text style={styles.submitBtnText}>Request Withdrawal</Text>
-                  )}
-                </TouchableOpacity>
-              </View>
+            <TouchableOpacity
+              style={styles.submitBtn}
+              activeOpacity={0.8}
+              onPress={handleSubmitWithdrawal}
+              disabled={isWithdrawing}
+            >
+              {isWithdrawing ? (
+                <ActivityIndicator color="#ffffff" />
+              ) : (
+                <Text style={styles.submitBtnText}>Request Withdrawal</Text>
+              )}
+            </TouchableOpacity>
+          </View>
         </KeyboardAvoidingView>
       </Modal>
 
@@ -419,10 +458,10 @@ export default function ReferralScreen({ navigation }: ReferralScreenProps) {
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           style={styles.modalOverlay}
         >
-          <TouchableOpacity 
-            style={{ flex: 1 }} 
-            activeOpacity={1} 
-            onPress={() => setIsHistoryModalVisible(false)} 
+          <TouchableOpacity
+            style={{ flex: 1 }}
+            activeOpacity={1}
+            onPress={() => setIsHistoryModalVisible(false)}
           />
           <View style={[styles.modalContainer, { height: '75%' }]}>
             <View style={styles.modalHeader}>
@@ -433,7 +472,11 @@ export default function ReferralScreen({ navigation }: ReferralScreenProps) {
             </View>
 
             {isWithdrawalLoading ? (
-              <ActivityIndicator size="large" color="#7c3aed" style={{ marginTop: 40 }} />
+              <ActivityIndicator
+                size="large"
+                color="#7c3aed"
+                style={{ marginTop: 40 }}
+              />
             ) : withdrawalsList.length === 0 ? (
               <View style={styles.emptyWrap}>
                 <Icon name="receipt-outline" size={44} color="#d1d5db" />
@@ -442,30 +485,64 @@ export default function ReferralScreen({ navigation }: ReferralScreenProps) {
             ) : (
               <FlatList
                 data={withdrawalsList}
-                keyExtractor={(item) => item.id.toString()}
+                keyExtractor={item => item.id.toString()}
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={{ paddingBottom: 20 }}
                 renderItem={({ item }) => (
                   <View style={styles.withdrawalItem}>
                     <View style={styles.withdrawalRow}>
-                      <Text style={styles.withdrawalAmount}>₹{item.payment}</Text>
-                      <View style={[styles.statusBadge, { backgroundColor: item.status.toLowerCase() === 'pending' ? '#fffbeb' : item.status.toLowerCase() === 'rejected' ? '#fef2f2' : '#ecfdf5' }]}>
-                        <Text style={[styles.statusText, { color: item.status.toLowerCase() === 'pending' ? '#d97706' : item.status.toLowerCase() === 'rejected' ? '#dc2626' : '#059669' }]}>
+                      <Text style={styles.withdrawalAmount}>
+                        ₹{item.payment}
+                      </Text>
+                      <View
+                        style={[
+                          styles.statusBadge,
+                          {
+                            backgroundColor:
+                              item.status.toLowerCase() === 'pending'
+                                ? '#fffbeb'
+                                : item.status.toLowerCase() === 'rejected'
+                                ? '#fef2f2'
+                                : '#ecfdf5',
+                          },
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.statusText,
+                            {
+                              color:
+                                item.status.toLowerCase() === 'pending'
+                                  ? '#d97706'
+                                  : item.status.toLowerCase() === 'rejected'
+                                  ? '#dc2626'
+                                  : '#059669',
+                            },
+                          ]}
+                        >
                           {item.status}
                         </Text>
                       </View>
                     </View>
-                    
+
                     <Text style={styles.withdrawalDetail}>
-                      <Text style={{ fontFamily: 'Poppins-SemiBold' }}>UPI ID: </Text>{item.upi_id}
+                      <Text style={{ fontFamily: 'Poppins-SemiBold' }}>
+                        UPI ID:{' '}
+                      </Text>
+                      {item.upi_id}
                     </Text>
-                    
+
                     {item.processed_at ? (
-                      <Text style={styles.withdrawalDate}>Processed: {new Date(item.processed_at).toLocaleDateString()}</Text>
+                      <Text style={styles.withdrawalDate}>
+                        Processed:{' '}
+                        {new Date(item.processed_at).toLocaleDateString()}
+                      </Text>
                     ) : null}
-                    
+
                     {item.admin_notes ? (
-                      <Text style={styles.adminNotes}>Note: {item.admin_notes}</Text>
+                      <Text style={styles.adminNotes}>
+                        Note: {item.admin_notes}
+                      </Text>
                     ) : null}
                   </View>
                 )}
@@ -924,7 +1001,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontFamily: 'Poppins-Bold',
   },
-  
+
   // Withdrawal History Items
   withdrawalItem: {
     backgroundColor: '#f9fafb',
