@@ -1,15 +1,16 @@
 import { useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import type { AdminLayoutProps } from './types';
 import { ROUTES } from '../constants';
-import { Menu } from 'lucide-react';
+import { Menu, UserCog } from 'lucide-react';
 
 const PAGE_TITLES: Record<string, string> = {
   [ROUTES.DASHBOARD]: 'Dashboard',
   [ROUTES.UPLOAD_PLACE]: 'Upload Place',
   [ROUTES.PAYMENT_REQUESTS]: 'Payment Requests',
   [ROUTES.REFERRAL_ACTIVITIES]: 'Referral Activities',
+  [ROUTES.PROFILE]: 'Admin Profile',
 };
 
 const AdminLayout = ({ children }: AdminLayoutProps) => {
@@ -67,6 +68,28 @@ const AdminLayout = ({ children }: AdminLayoutProps) => {
               {pageTitle}
             </h1>
           </div>
+
+          <Link
+            to={ROUTES.PROFILE}
+            aria-label="Open admin profile"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+              padding: '6px 12px',
+              borderRadius: '9999px',
+              border: '1px solid var(--border-color)',
+              backgroundColor:
+                location.pathname === ROUTES.PROFILE ? '#f5f3ff' : 'var(--bg-surface)',
+              color: location.pathname === ROUTES.PROFILE ? '#6d28d9' : 'var(--text-secondary)',
+              textDecoration: 'none',
+              fontSize: '0.84rem',
+              fontWeight: 600,
+            }}
+          >
+            <UserCog size={16} />
+            <span>Profile</span>
+          </Link>
         </header>
         <main className="main-scroll-area">{children}</main>
       </div>
@@ -74,7 +97,12 @@ const AdminLayout = ({ children }: AdminLayoutProps) => {
       {isMobile && isSidebarOpen && (
         <div
           onClick={() => setIsSidebarOpen(false)}
-          style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(15, 23, 42, 0.5)', zIndex: 45 }}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(15, 23, 42, 0.5)',
+            zIndex: 45,
+          }}
         />
       )}
     </div>

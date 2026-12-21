@@ -10,6 +10,7 @@ import {
   LogOut,
   CreditCard,
   Users,
+  UserCog,
 } from 'lucide-react';
 
 const Sidebar = ({ isOpen, toggleSidebar }: SidebarProps) => {
@@ -20,6 +21,7 @@ const Sidebar = ({ isOpen, toggleSidebar }: SidebarProps) => {
     { name: 'Referral Activities', path: ROUTES.REFERRAL_ACTIVITIES, icon: <Users size={19} /> },
     { name: 'Payments', path: ROUTES.PAYMENT_REQUESTS, icon: <CreditCard size={19} /> },
     { name: 'Upload Place', path: ROUTES.UPLOAD_PLACE, icon: <Upload size={19} /> },
+    { name: 'Profile', path: ROUTES.PROFILE, icon: <UserCog size={19} /> },
   ];
 
   const handleLogout = () => {
@@ -61,7 +63,9 @@ const Sidebar = ({ isOpen, toggleSidebar }: SidebarProps) => {
                 flexShrink: 0,
               }}
             />
-            <h2 style={{ fontSize: '1.1rem', fontWeight: 700, margin: 0, letterSpacing: '-0.01em' }}>
+            <h2
+              style={{ fontSize: '1.1rem', fontWeight: 700, margin: 0, letterSpacing: '-0.01em' }}
+            >
               AiGaido
             </h2>
           </div>

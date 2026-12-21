@@ -541,6 +541,105 @@ dialog.admin-dialog::backdrop {
   overscroll-behavior: contain;
 }
 
+.profile-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 960px;
+  width: 100%;
+  margin-inline: auto;
+}
+
+.profile-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 640px) {
+  .profile-two-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.form-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.password-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.form-input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.password-input-wrap .form-input {
+  padding-inline-end: 40px;
+}
+
+.form-input:focus-visible {
+  outline: 2px solid var(--accent-violet);
+  outline-offset: 1px;
+  border-color: var(--accent-violet);
+}
+
+.form-input[aria-invalid='true'] {
+  border-color: #dc2626;
+  background-color: #fef2f2;
+}
+
+.password-toggle-btn {
+  position: absolute;
+  inset-inline-end: 8px;
+  background: none;
+  border: none;
+  padding: 6px;
+  border-radius: 6px;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.password-toggle-btn:hover {
+  color: var(--text-primary);
+  background-color: #f1f5f9;
+}
+
+.field-error-text {
+  font-size: 0.78rem;
+  color: #dc2626;
+  font-weight: 500;
+}
+
 @media (max-width: 768px) {
   .sidebar {
     position: fixed;

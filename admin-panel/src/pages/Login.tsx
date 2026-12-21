@@ -34,7 +34,7 @@ const Login = () => {
       }
 
       navigate(ROUTES.DASHBOARD);
-    } else {
+    } else if ('message' in result) {
       setError(result.message);
     }
     setLoading(false);

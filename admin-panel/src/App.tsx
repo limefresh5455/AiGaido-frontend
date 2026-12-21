@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import AdminLayout from './layouts/AdminLayout';
 import Dashboard from './pages/Dashboard';
+import AdminProfile from './pages/AdminProfile';
 import UserProfile from './pages/UserProfile';
 import UploadPlace from './pages/UploadPlace';
 import PaymentRequests from './pages/PaymentRequests';
@@ -55,6 +56,17 @@ function App() {
             <ProtectedRoute>
               <AdminLayout>
                 <ReferralActivities />
+              </AdminLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path={ROUTES.PROFILE}
+          element={
+            <ProtectedRoute>
+              <AdminLayout>
+                <AdminProfile />
               </AdminLayout>
             </ProtectedRoute>
           }

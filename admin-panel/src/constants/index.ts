@@ -6,6 +6,7 @@ export const ROUTES = {
   PAYMENT_REQUESTS: '/payment-requests',
   REFERRAL_ACTIVITIES: '/referral-activities',
   UPLOAD_PLACE: '/upload',
+  PROFILE: '/profile',
   USER_PROFILE: '/users/:userId',
   LOGIN: '/login',
 };
