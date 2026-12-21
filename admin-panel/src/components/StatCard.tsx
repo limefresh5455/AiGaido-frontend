@@ -2,7 +2,7 @@ import { useId } from 'react';
 import type { ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { Area, AreaChart, ResponsiveContainer } from 'recharts';
-import { TrendingUp } from 'lucide-react';
+import { TrendingDown, TrendingUp } from 'lucide-react';
 import StatusBadge from './StatusBadge';
 
 export interface StatCardProps {
@@ -10,7 +10,7 @@ export interface StatCardProps {
   value: string;
   secondaryValue?: string;
   icon: ReactNode;
-  delta?: string;
+  delta?: string | null;
   deltaLabel?: string;
   subtitle?: string;
   sparkline?: number[];
@@ -45,6 +45,8 @@ const StatCard = ({
 }: StatCardProps) => {
   const gradientId = useId();
   const chartData = sparkline?.map((point, index) => ({ index, value: point }));
+  const isNegativeDelta = typeof delta === 'string' && delta.trim().startsWith('-');
+  const trendColor = isNegativeDelta ? '#dc2626' : '#059669';
 
   return (
     <motion.article
@@ -135,7 +137,7 @@ const StatCard = ({
               <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{subtitle}</span>
             ) : (
               <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
-                {delta && (
+                {delta ? (
                   <span
                     style={{
                       display: 'inline-flex',
@@ -143,12 +145,14 @@ const StatCard = ({
                       gap: '3px',
                       fontSize: '0.78rem',
                       fontWeight: 600,
-                      color: '#059669',
+                      color: trendColor,
                     }}
                   >
-                    <TrendingUp size={13} />
+                    {isNegativeDelta ? <TrendingDown size={13} /> : <TrendingUp size={13} />}
                     {delta}
                   </span>
+                ) : (
+                  <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>—</span>
                 )}
                 {deltaLabel && (
                   <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
@@ -164,14 +168,14 @@ const StatCard = ({
                   <AreaChart data={chartData} margin={{ top: 2, right: 0, left: 0, bottom: 0 }}>
                     <defs>
                       <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#10b981" stopOpacity={0.28} />
-                        <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                        <stop offset="5%" stopColor={trendColor} stopOpacity={0.28} />
+                        <stop offset="95%" stopColor={trendColor} stopOpacity={0} />
                       </linearGradient>
                     </defs>
                     <Area
                       type="monotone"
                       dataKey="value"
-                      stroke="#10b981"
+                      stroke={trendColor}
                       strokeWidth={2}
                       fill={`url(#${gradientId})`}
                       isAnimationActive={true}

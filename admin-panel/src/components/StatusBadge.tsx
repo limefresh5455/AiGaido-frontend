@@ -17,14 +17,15 @@ const STATUS_TO_VARIANT: Record<string, BadgeVariant> = {
   active: 'success',
   approved: 'success',
   completed: 'success',
+  processed: 'success',
   'high performer': 'success',
   'active partner': 'info',
   'new member': 'neutral',
-  flagged: 'warning',
   pending: 'warning',
   'action required': 'warning',
   'needs review': 'warning',
   suspended: 'danger',
+  deleted: 'danger',
   rejected: 'danger',
   'ban/suspend': 'danger',
 };
@@ -55,4 +56,3 @@ const StatusBadge = ({ label, variant }: StatusBadgeProps) => {
 };
 
 export default StatusBadge;
-

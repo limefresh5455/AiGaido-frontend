@@ -9,6 +9,8 @@ export const ROUTES = {
   PROFILE: '/profile',
   USER_PROFILE: '/users/:userId',
   LOGIN: '/login',
+  FORGOT_PASSWORD: '/forgot-password',
+  RESET_PASSWORD: '/reset-password',
 };
 
 export const COLORS = {

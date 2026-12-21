@@ -110,12 +110,15 @@ body {
 
 .layout-container {
   display: flex;
-  height: 100dvh;
+  min-height: 100dvh;
   background-color: var(--bg-canvas);
-  overflow: hidden;
+  overflow-x: clip;
 }
 
 .sidebar {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
   background: linear-gradient(180deg, #162231 0%, #111b27 100%);
   color: #ffffff;
   border-inline-end: 1px solid var(--sidebar-border);
@@ -188,6 +191,8 @@ body {
 }
 
 .header {
+  position: sticky;
+  top: 0;
   height: 64px;
   background-color: var(--bg-surface);
   display: flex;
@@ -201,10 +206,7 @@ body {
 
 .main-scroll-area {
   flex: 1;
-  overflow-y: auto;
   padding: clamp(14px, 2.2vw, 24px);
-  overscroll-behavior: contain;
-  scrollbar-gutter: stable;
 }
 
 /* Dashboard & Reusable Card System */
@@ -255,10 +257,10 @@ body {
 
 /* Responsive Tables */
 .table-wrapper {
-  overflow: auto;
+  overflow-x: auto;
+  overflow-y: visible;
   max-inline-size: 100%;
   container-type: inline-size;
-  scrollbar-gutter: stable;
 }
 
 .admin-table {

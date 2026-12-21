@@ -8,6 +8,8 @@ import UploadPlace from './pages/UploadPlace';
 import PaymentRequests from './pages/PaymentRequests';
 import ReferralActivities from './pages/ReferralActivities';
 import Login from './pages/Login';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 import ProtectedRoute from './components/ProtectedRoute';
 import { ROUTES } from './constants';
 
@@ -16,6 +18,8 @@ function App() {
     <MotionConfig reducedMotion="user">
       <Routes>
         <Route path={ROUTES.LOGIN} element={<Login />} />
+        <Route path={ROUTES.FORGOT_PASSWORD} element={<ForgotPassword />} />
+        <Route path={ROUTES.RESET_PASSWORD} element={<ResetPassword />} />
 
         <Route
           path={ROUTES.DASHBOARD}

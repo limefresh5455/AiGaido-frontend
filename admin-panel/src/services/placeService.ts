@@ -13,6 +13,13 @@ export const importPlaces = async (file: File) => {
     return { success: true, message: 'File uploaded successfully!', data: response.data };
   } catch (error: any) {
     console.error('Upload Error:', error);
-    return { success: false, message: error.response?.data?.message || 'Error uploading file.' };
+    const detail = error.response?.data?.detail;
+    return {
+      success: false,
+      message:
+        (typeof detail === 'string' && detail) ||
+        error.response?.data?.message ||
+        'Error uploading file.',
+    };
   }
 };

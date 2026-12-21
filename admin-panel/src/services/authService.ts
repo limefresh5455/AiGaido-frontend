@@ -18,6 +18,35 @@ export interface ChangePasswordPayload {
   confirm_new_password: string;
 }
 
+export interface UpdateProfilePayload {
+  full_name: string;
+  email: string;
+}
+
+export interface ForgotPasswordResponse {
+  message: string;
+  email: string;
+  otp_expires_in_seconds: number;
+}
+
+export interface ResetPasswordPayload {
+  email: string;
+  otp: string;
+  new_password: string;
+  confirm_password: string;
+}
+
+interface AdminProfileUpdateApiResponse {
+  id: number;
+  full_name: string;
+  email: string;
+  updated_at?: string | null;
+  password_changed?: boolean;
+  access_token?: string | null;
+  token_type?: string | null;
+  message: string;
+}
+
 const extractErrorMessage = (error: any, fallback: string): string => {
   const detail = error?.response?.data?.detail;
   if (Array.isArray(detail)) {
@@ -58,11 +87,6 @@ export const getAdminProfile = async (): Promise<
   }
 };
 
-export interface UpdateProfilePayload {
-  full_name: string;
-  email: string;
-}
-
 export const updateAdminProfile = async (
   payload: UpdateProfilePayload
 ): Promise<
@@ -70,22 +94,20 @@ export const updateAdminProfile = async (
   | { success: false; message: string }
 > => {
   try {
-    const response = await api.patch('/auth/me', payload);
-    const data = (response.data?.data ?? response.data ?? payload) as Partial<AdminProfileData>;
+    const response = await api.patch<AdminProfileUpdateApiResponse>('/admin/profile', payload);
+    if (response.data?.access_token) {
+      localStorage.setItem('token', response.data.access_token);
+    }
     return {
       success: true,
-      data,
+      data: {
+        id: response.data.id,
+        full_name: response.data.full_name,
+        email: response.data.email,
+      },
       message: response.data?.message || 'Profile details updated successfully.',
     };
   } catch (error: any) {
-    const status = error?.response?.status;
-    if (status === 404 || status === 405) {
-      return {
-        success: true,
-        data: payload,
-        message: 'Profile updated in current session (backend update API is not yet configured).',
-      };
-    }
     console.error('Update Admin Profile Error:', error);
     return {
       success: false,
@@ -96,7 +118,12 @@ export const updateAdminProfile = async (
 
 export const changeAdminPassword = async (payload: ChangePasswordPayload) => {
   try {
-    const response = await api.post('/auth/change-password', payload);
+    const response = await api.patch<AdminProfileUpdateApiResponse>('/admin/profile', {
+      current_password: payload.old_password,
+      new_password: payload.new_password,
+      confirm_new_password: payload.confirm_new_password,
+    });
+    localStorage.removeItem('token');
     return {
       success: true,
       message: response.data?.message || 'Password updated successfully.',
@@ -106,6 +133,41 @@ export const changeAdminPassword = async (payload: ChangePasswordPayload) => {
     return {
       success: false,
       message: extractErrorMessage(error, 'Failed to change password.'),
+    };
+  }
+};
+
+export const forgotPassword = async (
+  email: string
+): Promise<
+  { success: true; data: ForgotPasswordResponse } | { success: false; message: string }
+> => {
+  try {
+    const response = await api.post<ForgotPasswordResponse>('/auth/forgot-password', { email });
+    return { success: true, data: response.data };
+  } catch (error: any) {
+    console.error('Forgot Password Error:', error);
+    return {
+      success: false,
+      message: extractErrorMessage(error, 'Failed to send password reset OTP.'),
+    };
+  }
+};
+
+export const resetPassword = async (
+  payload: ResetPasswordPayload
+): Promise<{ success: true; message: string } | { success: false; message: string }> => {
+  try {
+    const response = await api.post<{ message: string }>('/auth/reset-password', payload);
+    return {
+      success: true,
+      message: response.data?.message || 'Password reset successfully.',
+    };
+  } catch (error: any) {
+    console.error('Reset Password Error:', error);
+    return {
+      success: false,
+      message: extractErrorMessage(error, 'Failed to reset password.'),
     };
   }
 };

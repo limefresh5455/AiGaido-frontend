@@ -1,17 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   AlertCircle,
   CheckCircle2,
-  Eye,
-  EyeOff,
   KeyRound,
   Mail,
   Pencil,
   RefreshCw,
   User,
 } from 'lucide-react';
-import { COLORS } from '../constants';
+import { COLORS, ROUTES } from '../constants';
 import {
   changeAdminPassword,
   getAdminProfile,
@@ -19,90 +18,8 @@ import {
   type AdminProfileData,
 } from '../services/authService';
 import SectionCard from '../components/SectionCard';
+import PasswordField from '../components/PasswordField';
 import { getInitials } from '../utils/formatters';
-
-interface PasswordFieldProps {
-  id: string;
-  name: string;
-  label: string;
-  autoComplete: string;
-  value: string;
-  hint?: string;
-  error?: string;
-  show: boolean;
-  onToggleShow: () => void;
-  onChange: (value: string) => void;
-  onBlur: () => void;
-  inputRef?: React.RefObject<HTMLInputElement | null>;
-}
-
-const PasswordField = ({
-  id,
-  name,
-  label,
-  autoComplete,
-  value,
-  hint,
-  error,
-  show,
-  onToggleShow,
-  onChange,
-  onBlur,
-  inputRef,
-}: PasswordFieldProps) => {
-  const hintId = hint ? `${id}-hint` : undefined;
-  const errorId = error ? `${id}-error` : undefined;
-  const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;
-
-  return (
-    <div className="form-field">
-      <label htmlFor={id} className="form-label">
-        {label}{' '}
-        <span aria-hidden="true" style={{ color: '#dc2626' }}>
-          *
-        </span>
-      </label>
-
-      {hint && (
-        <span id={hintId} className="form-hint">
-          {hint}
-        </span>
-      )}
-
-      <div className="password-input-wrap">
-        <input
-          ref={inputRef}
-          id={id}
-          name={name}
-          type={show ? 'text' : 'password'}
-          autoComplete={autoComplete}
-          required
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          onBlur={onBlur}
-          aria-invalid={Boolean(error)}
-          aria-describedby={describedBy}
-          className="form-input"
-        />
-        <button
-          type="button"
-          className="password-toggle-btn"
-          aria-pressed={show}
-          aria-label={show ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
-          onClick={onToggleShow}
-        >
-          {show ? <EyeOff size={17} /> : <Eye size={17} />}
-        </button>
-      </div>
-
-      {error && (
-        <span id={errorId} className="field-error-text">
-          {error}
-        </span>
-      )}
-    </div>
-  );
-};
 
 interface PasswordErrors {
   oldPassword?: string;
@@ -118,6 +35,7 @@ interface ProfileErrors {
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const AdminProfile = () => {
+  const navigate = useNavigate();
   const [profile, setProfile] = useState<AdminProfileData | null>(null);
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [profileError, setProfileError] = useState('');
@@ -381,12 +299,11 @@ const AdminProfile = () => {
     setSubmitting(false);
 
     if (result.success) {
-      setSubmitFeedback({ type: 'success', message: result.message });
-      setOldPassword('');
-      setNewPassword('');
-      setConfirmPassword('');
-      setFieldErrors({});
-      setTouched({ oldPassword: false, newPassword: false, confirmPassword: false });
+      localStorage.removeItem('token');
+      navigate(ROUTES.LOGIN, {
+        replace: true,
+        state: { notice: 'Password updated successfully. Please log in with your new password.' },
+      });
     } else {
       setSubmitFeedback({ type: 'error', message: result.message });
     }
